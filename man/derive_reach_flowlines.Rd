@@ -11,7 +11,8 @@ derive_reach_flowlines(
   reach_mappings,
   reaches,
   dem,
-  connectivity_tolerance = 0.01
+  connectivity_tolerance = 0.01,
+  ownership = NULL
 )
 }
 \arguments{
@@ -36,6 +37,12 @@ direction authority.}
 
 \item{connectivity_tolerance}{Maximum permitted gap between consecutive
 reference lines, in reference CRS map units. Defaults to 0.01.}
+
+\item{ownership}{Optional Stream ownership polygon. Supply the complete raw
+and smoothed context routes with their fixed matching endpoints. After that
+association is checked, each canonical route is intersected with ownership.
+Their distinct boundary crossings need not coincide; delivered geometry is
+the exact owned interval of the smoothed context route, with no endpoint snap.}
 }
 \value{
 A list containing \code{flowlines} (one downstream-to-upstream feature per

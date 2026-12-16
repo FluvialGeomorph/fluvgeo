@@ -33,7 +33,12 @@
 flowline_points <- function(flowline, dem, station_distance,
                             measure_offset = 0,
                             measure_units = c("m", "km")) {
-  measure_units <- match.arg(measure_units)
+  .fg_flowline_points(flowline,dem,station_distance,measure_offset,measure_units)
+}
+
+.fg_flowline_points <- function(flowline,dem,station_distance,measure_offset,
+                                measure_units,required_support=NULL) {
+  measure_units <- match.arg(measure_units,c("m","km"))
   assert_that(inherits(flowline, "sf") && nrow(flowline) == 1L &&
                 !is.na(st_crs(flowline)),
               msg = "flowline must be one sf feature with a defined crs")
@@ -97,8 +102,14 @@ flowline_points <- function(flowline, dem, station_distance,
   fl_xyzm <- fl_xym %>%
     left_join(fl_z, by = "ID")
 
-  if (any(!is.finite(fl_xyzm$Z)))
-    stop("Flowline points include missing or non-finite DEM elevations.")
+  missing<-!is.finite(fl_xyzm$Z)
+  if(any(missing)) {
+    if(is.null(required_support))stop("Flowline points include missing or non-finite DEM elevations.")
+    if(any(lengths(sf::st_covered_by(fl_xyzm[missing,],required_support))>0))
+      stop("Flowline support points lack terrain inside the executed REM dependency area. Review source coverage.")
+    excluded<-fl_xyzm[missing,];fl_xyzm<-fl_xyzm[!missing,]
+    attr(fl_xyzm,"excluded_support_points")<-excluded
+  }
   
   return(fl_xyzm)
 }
@@ -289,18 +300,8 @@ study_area_flowline_points <- function(flowlines, dems, stream_corridors,
     coordinates <- ordered_flowline_coordinates(x)
     sf::st_sfc(sf::st_point(coordinates[1L, ]), crs = crs)
   })
-  parents <- stats::setNames(rep(NA_character_, length(ids)), ids)
-  for (id in ids) {
-    candidates <- setdiff(ids, id)
-    if (!length(candidates)) next
-    containing <- candidates[vapply(candidates, function(candidate) {
-      polygon <- corridors[corridors$stream_id == candidate, ]
-      lengths(sf::st_intersects(downstream_points[[id]], polygon)) == 1L
-    }, logical(1))]
-    if (length(containing) > 1L)
-      stop("A Stream downstream endpoint lies in more than one possible downstream Stream corridor.")
-    if (length(containing) == 1L) parents[id] <- containing
-  }
+  topology<-stream_flowline_parentage(flowlines,stream_corridors)
+  parents<-stats::setNames(topology$downstream_stream_id,topology$stream_id)
   roots <- ids[is.na(parents)]
   if (length(roots) != 1L)
     stop("A connected Study Area reference frame must have exactly one outlet Stream.")

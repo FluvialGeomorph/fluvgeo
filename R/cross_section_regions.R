@@ -13,6 +13,9 @@
 #'   reference centerline and branch review polygons remain in the result.
 #'   Cleanup uses 0.5 m envelope padding, a 1 m minimum protrusion depth and
 #'   attachment depth at least half the attachment endpoint chord width.
+#' @param channel_only Derive only channel components and centerlines, without
+#'   requiring a floodplain partition. Intended for longitudinal-reference inputs;
+#'   FALSE retains the ordinary three-region cross-section workflow.
 #' @return A list with region_polygons (three multipart parent features), regions
 #'   (components), skeletons, raw_centerlines, centerlines and diagnostics.
 #'   channel_footprint is the prepared channel; source_channel retains the raw
@@ -40,7 +43,7 @@
 #' @export
 cross_section_regions <- function(flowline, channel, floodplain,
                                   centerline_spacing_m = 2,
-                                  smoothing_refinements = 2L,prepare_channel=TRUE) {
+                                  smoothing_refinements = 2L,prepare_channel=TRUE,channel_only=FALSE) {
   if (!inherits(flowline,"sf") || nrow(flowline)!=1L ||
       is.na(sf::st_crs(flowline)) || isTRUE(sf::st_is_longlat(flowline)) ||
       sf::st_geometry_type(flowline)!="LINESTRING" || !sf::st_is_simple(flowline))
@@ -53,6 +56,8 @@ cross_section_regions <- function(flowline, channel, floodplain,
   crs <- sf::st_crs(flowline)
   if(!is.logical(prepare_channel) || length(prepare_channel)!=1L || is.na(prepare_channel))
     stop("prepare_channel must be TRUE or FALSE.",call.=FALSE)
+  if(!is.logical(channel_only) || length(channel_only)!=1L || is.na(channel_only))
+    stop("channel_only must be TRUE or FALSE.",call.=FALSE)
   unit <- function(m) as.numeric(units::set_units(units::set_units(m,"m"),crs$ud_unit,mode="standard"))
   for (p in list(channel,floodplain)) if (!inherits(p,"sf") || !nrow(p) ||
       sf::st_crs(p)!=crs || any(!sf::st_is_valid(p)) ||
@@ -61,7 +66,7 @@ cross_section_regions <- function(flowline, channel, floodplain,
   source_channel <- channel;preparation <- NULL;reference <- NULL
   if(prepare_channel) {
     seed <- cross_section_regions(flowline,channel,channel,centerline_spacing_m,
-      smoothing_refinements,prepare_channel=FALSE)
+      smoothing_refinements,prepare_channel=FALSE,channel_only=TRUE)
     reference <- seed$raw_centerlines
     preparation <- cross_section_mainstem_channel(reference,channel,unit(centerline_spacing_m),
       padding=unit(.5),min_depth=unit(1))
@@ -71,6 +76,12 @@ cross_section_regions <- function(flowline, channel, floodplain,
   if (sum(as.numeric(sf::st_area(sf::st_difference(ch,fp))))>unit(.001)^2)
     stop("Channel must be contained in floodplain.",call.=FALSE)
   line <- sf::st_geometry(flowline)
+  if(channel_only) {
+    geometry<-suppressWarnings(sf::st_cast(ch,"POLYGON"))
+    regions<-sf::st_sf(region=rep("channel",length(geometry)),
+      region_id=paste0("channel-",seq_along(geometry)),geometry=geometry)
+    regions$planform_area_m2<-as.numeric(units::set_units(sf::st_area(regions),"m^2"))
+  } else {
   xy <- sf::st_coordinates(line)[,1:2,drop=FALSE]
   xy <- xy[c(TRUE,rowSums(diff(xy)^2)>0),,drop=FALSE]
   if (nrow(xy)<2L) stop("Flowline has no usable direction.",call.=FALSE)
@@ -113,6 +124,7 @@ cross_section_regions <- function(flowline, channel, floodplain,
   if (sum(as.numeric(sf::st_area(uncovered)))>unit(.001)^2 ||
       abs(sum(as.numeric(sf::st_area(regions)))-sum(as.numeric(sf::st_area(fp))))>unit(.001)^2)
     stop("The three-region partition did not preserve nonoverlapping floodplain coverage.",call.=FALSE)
+  }
   skeletons <- raw <- smoothed <- list(); diagnostics <- list()
   for (i in seq_len(nrow(regions))) {
     polygon <- sf::st_geometry(regions[i,])
@@ -178,7 +190,7 @@ cross_section_regions <- function(flowline, channel, floodplain,
     sf::st_cast(sf::st_union(sf::st_geometry(rows)),"MULTIPOLYGON")[[1]]
   }),crs=crs)
   region_polygons <- sf::st_sf(region=types,geometry=grouped)
-  list(input_key=cross_section_regions_key(flowline,source_channel,floodplain,centerline_spacing_m,smoothing_refinements,prepare_channel),
+  list(input_key=cross_section_regions_key(flowline,source_channel,floodplain,centerline_spacing_m,smoothing_refinements,prepare_channel,channel_only),
     prepare_channel=prepare_channel,channel_footprint=channel,source_channel=source_channel,channel_reference=reference,
     channel_branches=if(is.null(preparation))NULL else preparation$branches,
     regions=regions,region_polygons=region_polygons,skeletons=combine(skeletons),raw_centerlines=combine(raw),
@@ -216,9 +228,11 @@ cross_section_coherent_route <- function(skeleton,flowline,polygon) {
   list(route=route,span_fraction=diff(range(measures[keep]))/diff(range(measures)))
 }
 
-cross_section_regions_key <- function(flowline,channel,floodplain,spacing,refinements,prepare_channel=TRUE) {
-  as.character(openssl::sha256(serialize(list(
+cross_section_regions_key <- function(flowline,channel,floodplain,spacing,refinements,prepare_channel=TRUE,channel_only=FALSE) {
+  recipe<-list(
     lapply(list(flowline,channel,floodplain),function(x)sf::st_as_binary(sf::st_geometry(x))),
     sf::st_crs(flowline)$wkt,spacing=as.numeric(spacing),refinements=as.integer(refinements),
-    prepare_channel=prepare_channel,method="polygon-centerline-v4"),NULL,version=2)))
+    prepare_channel=prepare_channel,method="polygon-centerline-v4")
+  if(channel_only)recipe$channel_only<-TRUE
+  as.character(openssl::sha256(serialize(recipe,NULL,version=2)))
 }

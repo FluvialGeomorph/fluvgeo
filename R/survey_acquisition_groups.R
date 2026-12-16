@@ -63,11 +63,14 @@ propose_survey_acquisition_groups <- function(discovery) {
 #' @param dsn New GeoPackage destination; never replaced.
 #' @param previous Previous group snapshot, or NULL for a new stable identity.
 #' @param event_ids Existing Reach-owned Survey Event IDs, or character().
+#' @param reference_context_m,source_margin_m Optional positive metre distances
+#'   for reference context beyond ownership and additional source context. Both
+#'   must be supplied together; NULL retains legacy ownership-only processing.
 #' @return New snapshot path invisibly. Does not create FGDB Events or rasters.
 #' @export
 write_survey_acquisition_group <- function(context, selection, members, stream_ids,
     year, month=NA_integer_, cell_size, rationale="", dsn, previous=NULL,
-    event_ids=character()) {
+    event_ids=character(), reference_context_m=NULL, source_margin_m=NULL) {
   ctx <- read_study_context(context); discovery <- read_survey_collection_selection(selection)
   id <- ctx$study_area$study_area_id
   if(!identical(id,discovery$study_area$study_area_id)) stop("Selection belongs to another study.")
@@ -106,6 +109,11 @@ write_survey_acquisition_group <- function(context, selection, members, stream_i
     cell_size=as.numeric(cell_size),unit=crs$unit,wkt=crs$wkt,anchor_x=0,anchor_y=0,
     rationale=trimws(rationale),context_revision=basename(context),selection_revision=basename(selection),
     saved_at=format(Sys.time(),tz="UTC",usetz=TRUE))
+  if(!is.null(reference_context_m) || !is.null(source_margin_m)) {
+    settings$reference_context_m <- reference_context_m
+    settings$source_margin_m <- source_margin_m
+    .fg_support_profile(settings)
+  }
   evidence <- propose_survey_acquisition_groups(discovery)
   evidence <- evidence[match(members,evidence$candidate_key),,drop=FALSE]
   dsn <- .fg_network_dsn(dsn)
@@ -136,5 +144,6 @@ read_survey_acquisition_group <- function(dsn) {
       !is.finite(s$cell_size) || s$cell_size<=0 || s$anchor_x!=0 || s$anchor_y!=0)
     stop("Invalid acquisition group schema or grid settings.")
   Encoding(result$settings$wkt) <- "UTF-8"
+  .fg_support_profile(result$settings)
   result
 }

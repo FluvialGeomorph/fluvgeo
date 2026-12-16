@@ -77,10 +77,13 @@ test_that("file choice snapshots are immutable and retain evidence", {
     .fg_dem_products_get=function(...) list(total=1,items=list(f$item),errors=list()))
   path <- tempfile(fileext=".gpkg");on.exit(unlink(path))
   expect_error(write_stream_dem_selection(r,"forged",path,"revision-1"),"reviewed inventory")
+  r$acquisition_area <- sf::st_buffer(sf::st_transform(r$stream,26915),600)
   write_stream_dem_selection(r,"tile-one",path,"revision-1")
   v <- read_stream_dem_selection(path)
   expect_identical(v$selected,"tile-one");expect_identical(v$context_revision,"revision-1")
   expect_identical(v$files$raw_metadata,r$files$raw_metadata)
+  expect_true(isTRUE(sf::st_equals(v$stream,r$stream,sparse=FALSE)[1,1]))
+  expect_true(isTRUE(sf::st_equals(v$acquisition_area,r$acquisition_area,sparse=FALSE)[1,1]))
   expect_error(write_stream_dem_selection(r,"tile-one",path,"revision-1"),"already exists")
   r$outcome <- "FAILED"
   expect_error(write_stream_dem_selection(r,character(),tempfile(fileext=".gpkg"),"revision-1"),"reviewed inventory")

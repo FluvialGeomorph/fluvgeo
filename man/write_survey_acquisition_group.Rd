@@ -15,7 +15,9 @@ write_survey_acquisition_group(
   rationale = "",
   dsn,
   previous = NULL,
-  event_ids = character()
+  event_ids = character(),
+  reference_context_m = NULL,
+  source_margin_m = NULL
 )
 }
 \arguments{
@@ -41,6 +43,10 @@ acquisition evidence is retained independently.}
 \item{previous}{Previous group snapshot, or NULL for a new stable identity.}
 
 \item{event_ids}{Existing Reach-owned Survey Event IDs, or character().}
+
+\item{reference_context_m, source_margin_m}{Optional positive metre distances
+for reference context beyond ownership and additional source context. Both
+must be supplied together; NULL retains legacy ownership-only processing.}
 }
 \value{
 New snapshot path invisibly. Does not create FGDB Events or rasters.

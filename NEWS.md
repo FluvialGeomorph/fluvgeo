@@ -1,5 +1,63 @@
 # fluvgeo 2026.11.12.9074
 
+* Preserve resolved canonical Reach cut controls through final Stream ownership.
+  Reconcile tributaries at their unique upstream shared-channel exit while
+  retaining discarded downstream overlap evidence. Assemble unchanged canonical
+  interiors between incident seam transitions. Evaluate tied local attachments
+  as complete routes; explicit equal-cost review retains alternatives and a
+  reproducible flagged candidate without accepting a route or frame.
+
+* Channel reference v3 uses unique owned-endpoint component membership and
+  complete native reference span. Retain internal Flowline guide excursions
+  for human review without changing channel levels or permitting partial routes.
+
+* Separate saved-corridor Stream parentage and finite-dependency interpolation
+  sampling from common Flowline stationing. Retain excluded nonfinite outer
+  samples explicitly; missing relevant samples still fail. Channel reference
+  preparation uses channel-only regions without requiring an overbank partition.
+  Preserve tributary downstream context until the physical junction is resolved.
+
+* Inspect retained reference-cell terrain, REM and focal-neighborhood evidence
+  separately from processing-fringe coverage. Partition final connected Stream
+  references into exact Reach-owned physical intervals after junction trimming.
+  Preserve canonical smoothed boundary crossings during supported Flowline
+  division and eliminate false shared-vertex projection ambiguity from cumulative
+  floating-point roundoff. Existing legacy fields and measures are unchanged.
+
+* Add whole-route/terminal native-grid coverage inspection, including read-only
+  Event support proposals; no Event edits or completeness acceptance is inferred.
+  Add supported Reach-sequence assembly and declared Stream-network junction
+  candidates with exact incident nodes, nonduplicated ownership and new physical
+  measures. These do not accept frames or change legacy station fields.
+
+* Add `channel_reference_candidate()` for expanded REM reference preparation,
+  retaining the complete owned-core channel and separate fringe evidence.
+  Supported connection candidates trim explicit owned construction intervals
+  and count shared lengths once. Exact connected overlay fragments are merged;
+  disconnected paths still fail. Existing section stationing is unchanged.
+
+* Add separate Event processing-support masks, context-aware acquisition/outlet
+  queries, complete-cutline validation and support lineage. Ownership products
+  and legacy fields retain their established meaning.
+* Add `detrend_supported()` for halo-before-trimming REM preparation and
+  `trim_flowline_support()` for separating context from owned route measures.
+
+* Add `reconcile_channel_references()` for review candidates between adjacent
+  Reach-specific channel references. A contained shared-channel skeleton
+  transition replaces overlap tails and partitions ownership at one shared cut.
+  Original evidence and metric diagnostics remain available. Missing/ambiguous
+  evidence fails explicitly; computational support and Study-frame acceptance
+  remain unqualified, and existing section stationing is unchanged.
+
+* Add explicit `station_reference="channel_centerline"` RAS-style v12 layout,
+  with Reach-local metre positions on the prepared channel centerline. Existing
+  callers retain Flowline-based v11 sampling and accepted pruning/routing.
+  Exact reference geometry, method/type metadata and original station anchors
+  accompany the layout; `check_cross_section_reference()` validates them.
+  Missing or partial channel routes fail rather than using Flowline stationing.
+  Manual bank edits retain anchors and flag detached positions for review.
+  Channel reference identity excludes floodplain and cross-section spacing inputs.
+
 * Method v11 extends channel bank-order/contact repair to sections with mapped
   overbanks before constructing their legs. A bounded whole-bend pass jointly
   plans outer endpoints and routes, including complete but crowded families,

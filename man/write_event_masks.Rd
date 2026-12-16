@@ -48,4 +48,9 @@ Uses terra polygon rasterization with touches=FALSE (cell centers),
   written last. Interrupted attempts
   are incomplete. Applications should stage the directory and publish it only
   after checking that the original request is still current. No DEM is read.
+  Events with explicit reference_context_m/source_margin_m settings also write
+  a separately keyed PROCESSING_SUPPORT_MASKS_1 record and support GeoTIFFs.
+  Ownership products retain their original parent intersection and identities;
+  processing support is never clipped to ownership. Requested extents do not
+  establish source coverage or scientific qualification.
 }

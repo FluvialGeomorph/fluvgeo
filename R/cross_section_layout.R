@@ -25,6 +25,10 @@
 #' @param allow_overbank_bends Allow additional floodplain vertices for
 #'   deconfliction. Defaults to TRUE. Polygon-contained routes may have
 #'   multiple vertices away from the centerline; there is no one-bend cap.
+#' @param station_reference Reference used for layout distances and centers.
+#'   \code{"flowline"} preserves existing v11 callers. \code{"channel_centerline"} uses
+#'   the prepared channel's single polygon centerline for RAS-style v12 layout.
+#'   These are Reach-local physical distances, not calibrated Study Area stations.
 #' @return A list with sections (sf lines with at least two XY vertices), paths (separate side
 #'   estimates), samples (observed/inferred side evidence), failures, conflicts
 #'   and parameters. Empty or unsupported sections remain explicit failures.
@@ -34,6 +38,10 @@
 #'   conflicts remain explicit. Seq increases upstream.
 #'   boundary_chains and boundary_anchors retain directed ordering edges and
 #'   generated bank/planned outer targets in the feature CRS unit.
+#'   RAS-style results add station_reference and reference_positions with exact
+#'   local geometry identity, metre chainage and generated layout-anchor evidence.
+#'   Detached manually edited channel segments retain their anchors and receive
+#'   reference_position_status REVIEW_REQUIRED rather than silent repositioning.
 #'   Source/prepared channel polygons, the raw channel reference centerline and
 #'   lobe review polygons retain channel-cleanup evidence. Per-side geodesic and
 #'   group-routing flags distinguish generated evidence. channel_oriented checks
@@ -89,7 +97,9 @@ cross_section_layout <- function(flowline, channel, floodplain, spacing_m = 20,
                                  tangent_distance_m = 20, angle_limit_deg = 30,
                                  centerline_spacing_m = 2, smoothing_refinements = 2L,
                                  region_artifacts = NULL, overbank_angle_limit_deg = 30,
-                                 allow_overbank_bends = TRUE) {
+                                 allow_overbank_bends = TRUE,
+                                 station_reference = c("flowline", "channel_centerline")) {
+  station_reference <- match.arg(station_reference)
   scalar <- function(x) is.numeric(x) && length(x) == 1L && is.finite(x)
   if(!is.logical(allow_overbank_bends) || length(allow_overbank_bends)!=1L || is.na(allow_overbank_bends))
     stop("Declare whether floodplain bends are allowed.",call.=FALSE)
@@ -120,10 +130,38 @@ cross_section_layout <- function(flowline, channel, floodplain, spacing_m = 20,
   to_unit <- function(m) as.numeric(units::set_units(
     units::set_units(m, "m"), coordinate_unit, mode = "standard"))
   spacing <- to_unit(spacing_m); window <- to_unit(tangent_distance_m)
-  length <- as.numeric(sf::st_length(flowline))
+  artifacts <- region_artifacts
+  if(is.null(artifacts))artifacts <- cross_section_regions(flowline,channel,floodplain,
+    centerline_spacing_m=centerline_spacing_m,smoothing_refinements=smoothing_refinements)
+  prepare_channel <- artifacts$prepare_channel
+  if(!is.logical(prepare_channel) || length(prepare_channel)!=1L || is.na(prepare_channel))
+    stop("Polygon artifacts must declare their channel preparation choice.",call.=FALSE)
+  if(!identical(artifacts$input_key,cross_section_regions_key(flowline,channel,floodplain,
+      centerline_spacing_m,smoothing_refinements,prepare_channel)))
+    stop("Polygon centerline artifacts do not match these inputs and settings.",call.=FALSE)
+  reference <- flowline
+  if(station_reference == "channel_centerline") {
+    reference <- artifacts$centerlines[artifacts$centerlines$region == "channel",,drop=FALSE]
+    diagnostic <- artifacts$diagnostics[artifacts$diagnostics$region == "channel",,drop=FALSE]
+    if(sum(artifacts$regions$region=="channel")!=1L || nrow(diagnostic)!=1L ||
+        !isTRUE(diagnostic$centerline_available) || nrow(reference)!=1L || sf::st_is_empty(reference) ||
+        sf::st_geometry_type(reference)!="LINESTRING" || !sf::st_is_simple(reference))
+      stop("RAS-style stationing requires one connected, simple channel centerline; review channel extent and preparation.",call.=FALSE)
+    if(any(diagnostic$route_fragment_fallback))
+      stop("A partial skeleton route cannot define RAS-style longitudinal stationing; review the channel centerline.",call.=FALSE)
+  }
+  # Channel reference identity excludes floodplain and XS settings. Those
+  # remain in the complete layout lineage, not in the channel's dependency key.
+  reference_inputs <- if(station_reference=="channel_centerline")
+    cross_section_regions_key(flowline,channel,channel,centerline_spacing_m,
+      smoothing_refinements,prepare_channel) else artifacts$input_key
+  reference_id <- paste0("local-",as.character(openssl::sha256(serialize(list(
+    geometry=sf::st_as_binary(sf::st_geometry(reference)),crs=crs$wkt,
+    family=station_reference,inputs=reference_inputs),NULL,version=3))))
+  length <- as.numeric(sf::st_length(reference))
   if (!is.finite(length) || length <= spacing / 2)
-    stop("The selected flowline is shorter than half the section spacing.", call. = FALSE)
-  sampling_flowline <- sf::st_set_crs(sf::st_geometry(flowline),NA)
+    stop("The selected station reference is shorter than half the section spacing.", call. = FALSE)
+  sampling_flowline <- sf::st_set_crs(sf::st_geometry(reference),NA)
   xy_at <- function(s) sf::st_coordinates(sf::st_line_sample(
     sampling_flowline, sample = pmin(1, pmax(0, s / length))))[, 1:2, drop = FALSE]
   stations <- seq(spacing / 2, length, by = spacing)
@@ -159,15 +197,6 @@ cross_section_layout <- function(flowline, channel, floodplain, spacing_m = 20,
       list(n=vectors[j,],cut=r,angle=angles[j])
     })
   }
-  artifacts <- region_artifacts
-  if(is.null(artifacts))artifacts <- cross_section_regions(flowline,channel,floodplain,
-    centerline_spacing_m=centerline_spacing_m,smoothing_refinements=smoothing_refinements)
-  prepare_channel <- artifacts$prepare_channel
-  if(!is.logical(prepare_channel) || length(prepare_channel)!=1L || is.na(prepare_channel))
-    stop("Polygon artifacts must declare their channel preparation choice.",call.=FALSE)
-  if(!identical(artifacts$input_key,cross_section_regions_key(flowline,channel,floodplain,
-      centerline_spacing_m,smoothing_refinements,prepare_channel)))
-    stop("Polygon centerline artifacts do not match these inputs and settings.",call.=FALSE)
   channel <- artifacts$channel_footprint
   ch <- sf::st_union(sf::st_geometry(channel))
   # Validate the projected CRS and convert physical distances once, then run
@@ -499,7 +528,28 @@ cross_section_layout <- function(flowline, channel, floodplain, spacing_m = 20,
   chains <- sf::st_set_crs(chains,source_crs);anchors <- sf::st_set_crs(anchors,source_crs)
   anchors$measure_units <- rep(source_crs$units_gdal,nrow(anchors))
   sections <- cross_section_layout_review(sections,source_floodplain,boundary_chains=chains)
+  if(station_reference == "channel_centerline") {
+    reference$reference_geometry_id <- reference_id
+    reference$reference_family <- "BANKFULL_CENTERLINE"
+    sections$cross_section_type <- rep("RAS_STYLE",nrow(sections))
+    sections$reference_family <- rep("BANKFULL_CENTERLINE",nrow(sections))
+    sections$reference_geometry_id <- rep(reference_id,nrow(sections))
+    sections$reference_scope <- rep("REACH_LOCAL",nrow(sections))
+    sections$reference_distance_units <- rep("m",nrow(sections))
+    positions <- sf::st_sf(candidate_id=sections$candidate_id,Seq=sections$Seq,
+      reference_geometry_id=sections$reference_geometry_id,
+      distance_m=sections$distance_m,
+      geometry=sf::st_line_sample(sf::st_geometry(reference),
+        sample=sections$distance_m*to_unit(1)/length) |> sf::st_cast("POINT"))
+    anchor_xy <- sf::st_coordinates(positions)[,1:2,drop=FALSE]
+    sections$reference_x <- as.numeric(anchor_xy[,1])
+    sections$reference_y <- as.numeric(anchor_xy[,2])
+    sections <- cross_section_layout_review(sections,source_floodplain,boundary_chains=chains)
+    check_cross_section_reference(sections,reference,positions)
+  } else positions <- NULL
   list(sections = sections, paths = artifacts$centerlines,
+    station_reference=if(station_reference=="channel_centerline")reference else NULL,
+    reference_positions=positions,
     channel_footprint=artifacts$channel_footprint,source_channel=artifacts$source_channel,
     channel_branches=artifacts$channel_branches,channel_reference=artifacts$channel_reference,
     samples = sf::st_set_crs(do.call(rbind, sample_rows),source_crs),
@@ -535,7 +585,9 @@ cross_section_layout <- function(flowline, channel, floodplain, spacing_m = 20,
       overbank_bend_max_sections=32L,overbank_bend_distributions=5L,overbank_bend_priorities=3L,
       overbank_bend_windows=bend_plan$windows,overbank_bend_accepted=bend_plan$accepted,
       overbank_bend_attempts=bend_plan$attempts,
-      method = "polygon-centerline-v11"))
+      station_reference=station_reference,reference_geometry_id=reference_id,
+      reference_scope="REACH_LOCAL",
+      method = if(station_reference=="channel_centerline")"polygon-centerline-v12" else "polygon-centerline-v11"))
 }
 
 # Explicit indices keep the channel vertices identifiable when an overbank has
@@ -579,6 +631,8 @@ cross_section_bank_vertices <- function(sections,xy) {
 #' @return sf candidates with refreshed endpoint fields, conflict flags and
 #'   left/right endpoint-to-outer-boundary gaps in metres. A zero endpoint gap
 #'   alone does not establish adequate coverage or hydraulic suitability.
+#'   Where reference anchor coordinates exist, refresh their crossing status
+#'   without changing the original chainages or reference coordinates.
 #' @param boundary_chains Optional directed shared-boundary chains from the
 #'   layout. When supplied, refresh actual bank/outer endpoint order diagnostics
 #'   after edits, without moving geometry or reassigning targets.
@@ -612,6 +666,13 @@ cross_section_layout_review <- function(sections, floodplain, boundary_chains=NU
   sections$conflict <- lengths(hits) > 1L
   channel_geometry<-sf::st_sfc(lapply(seq_along(xy),function(i)
     sf::st_linestring(xy[[i]][banks[i,1]:banks[i,2],,drop=FALSE])),crs=sf::st_crs(sections))
+  if(all(c("reference_x","reference_y") %in% names(sections))) {
+    reference_points <- sf::st_sfc(lapply(seq_len(nrow(sections)),function(i)
+      sf::st_point(c(sections$reference_x[i],sections$reference_y[i]))),crs=sf::st_crs(sections))
+    reference_gap <- as.numeric(units::set_units(sf::st_distance(
+      channel_geometry,reference_points,by_element=TRUE),"m"))
+    sections$reference_position_status <- ifelse(reference_gap<=.001,"LAYOUT_ANCHOR","REVIEW_REQUIRED")
+  }
   sections$channel_conflict<-lengths(sf::st_intersects(channel_geometry))>1L
   sections$channel_rotation_deg <- vapply(seq_along(xy),function(i) {
     normal <- c(sections$downstream_dy[i],-sections$downstream_dx[i])
@@ -704,7 +765,7 @@ check_cross_section_layout <- function(sections, profile = c("geometry", "candid
       any(!vapply(xy, function(z) ncol(z) == 2L && all(is.finite(z)), logical(1))))
     fail("Candidates must contain at least two finite XY vertices.")
   banks <- cross_section_bank_vertices(sections,xy)
-  if("layout_method" %in% names(sections) && any(sections$layout_method %in% c("polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11"))) {
+  if("layout_method" %in% names(sections) && any(sections$layout_method %in% c("polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11","polygon-centerline-v12"))) {
     if(any(vapply(xy,function(z)any(rowSums(diff(z)^2)==0),logical(1))))
       fail("Current cross sections must not contain duplicated adjacent vertices.")
   }
@@ -720,7 +781,14 @@ check_cross_section_layout <- function(sections, profile = c("geometry", "candid
     if (any(abs(endpoints - fields) > 1e-7)) fail("Endpoint fields do not match candidate geometry.")
   }
   if (profile == "candidate_table") {
-    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11"))) {
+    if("layout_method" %in% names(sections) && any(sections$layout_method=="polygon-centerline-v12")) {
+      if(!all(c("cross_section_type","reference_family","reference_geometry_id","reference_scope",
+          "reference_distance_units","reference_x","reference_y","reference_position_status") %in% names(sections)) ||
+          anyNA(sections$cross_section_type) || any(sections$cross_section_type!="RAS_STYLE") ||
+          anyNA(sections$reference_family) || any(sections$reference_family!="BANKFULL_CENTERLINE"))
+        fail("Method v12 requires explicit RAS-style centerline reference metadata.")
+    }
+    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11","polygon-centerline-v12"))) {
       for(field in c("channel_oriented","outer_chord_oriented"))
         if(!is.logical(sections[[field]]) || length(sections[[field]])!=nrow(sections) || anyNA(sections[[field]]))
           fail("Methods v9/v10 require separate channel-bank and endpoint-chord orientation diagnostics.")
@@ -730,7 +798,7 @@ check_cross_section_layout <- function(sections, profile = c("geometry", "candid
           fail("Methods v9/v10 require explicit geodesic-direction and group-routing flags.")
       }
     }
-    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11"))) {
+    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11","polygon-centerline-v12"))) {
       for(field in c("layout_channel_angle_limit_deg","layout_channel_rotation_review_deg"))
         if(!is.double(sections[[field]]) || length(sections[[field]])!=nrow(sections) ||
             any(!is.finite(sections[[field]])) || any(sections[[field]]<0 | sections[[field]]>60))
@@ -743,7 +811,7 @@ check_cross_section_layout <- function(sections, profile = c("geometry", "candid
       if(any(!sections$edited & abs(sections$channel_rotation_deg)>sections$layout_channel_angle_limit_deg+1e-7))
         fail("Generated channel rotations exceed the declared bound.")
     }
-    v2 <- "layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v2","polygon-centerline-v3","polygon-centerline-v4","polygon-centerline-v5","polygon-centerline-v6","polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11"))
+    v2 <- "layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v2","polygon-centerline-v3","polygon-centerline-v4","polygon-centerline-v5","polygon-centerline-v6","polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11","polygon-centerline-v12"))
     numeric_fields <- c("layout_spacing_m", "channel_rem_elevation",
       "floodplain_rem_elevation", "rem_reference_elevation")
     numeric_fields <- c(numeric_fields,if(v2)c("layout_tangent_distance_m","layout_centerline_spacing_m") else "layout_direction_window_m")
@@ -758,7 +826,7 @@ check_cross_section_layout <- function(sections, profile = c("geometry", "candid
       anyNA(sections$layout_smoothing_refinements) ||
       any(sections$layout_smoothing_refinements<0 | sections$layout_smoothing_refinements>10)))
       fail("Chaikin refinements must be integers from 0 to 10.")
-    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v3","polygon-centerline-v4","polygon-centerline-v5","polygon-centerline-v6","polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11"))) {
+    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v3","polygon-centerline-v4","polygon-centerline-v5","polygon-centerline-v6","polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11","polygon-centerline-v12"))) {
       if(!is.double(sections$layout_overbank_angle_limit_deg) ||
           length(sections$layout_overbank_angle_limit_deg)!=nrow(sections) ||
           any(!is.finite(sections$layout_overbank_angle_limit_deg)) ||
@@ -776,7 +844,7 @@ check_cross_section_layout <- function(sections, profile = c("geometry", "candid
           fail("Overbank rotations must respect their declared bound.")
       }
     }
-    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v4","polygon-centerline-v5","polygon-centerline-v6","polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11"))) {
+    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v4","polygon-centerline-v5","polygon-centerline-v6","polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11","polygon-centerline-v12"))) {
       if(!all(c("left_bank_vertex","right_bank_vertex") %in% names(sections)))
         fail("Polygon-centerline methods require explicit bank vertex indices.")
       if(!is.logical(sections$layout_allow_overbank_bends) ||
@@ -785,7 +853,7 @@ check_cross_section_layout <- function(sections, profile = c("geometry", "candid
     }
     if("layout_method" %in% names(sections) && all(sections$layout_method=="polygon-centerline-v4") &&
         any(vapply(xy,nrow,integer(1))>6L))fail("Historical method v4 allows at most six vertices.")
-    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v6","polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11"))) {
+    if("layout_method" %in% names(sections) && all(sections$layout_method %in% c("polygon-centerline-v6","polygon-centerline-v7","polygon-centerline-v8","polygon-centerline-v9","polygon-centerline-v10","polygon-centerline-v11","polygon-centerline-v12"))) {
       if(!is.logical(sections$channel_order_conflict) || length(sections$channel_order_conflict)!=nrow(sections) ||
           anyNA(sections$channel_order_conflict) || !is.logical(sections$channel_order_review) ||
           length(sections$channel_order_review)!=nrow(sections) || anyNA(sections$channel_order_review))

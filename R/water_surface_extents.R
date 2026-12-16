@@ -31,7 +31,14 @@ water_surface_extents <- function(rem, flowline, channel_elevation,
   if (!valid_level(channel_elevation) || !valid_level(floodplain_elevation) ||
       channel_elevation >= floodplain_elevation)
     stop("Channel elevation must be finite and strictly less than floodplain elevation.", call. = FALSE)
-  extent <- function(level) {
+  extent <- function(level) .fg_water_surface_extent(rem,flowline,level)
+  channel <- extent(channel_elevation)
+  floodplain <- extent(floodplain_elevation)
+  list(channel = channel, floodplain = floodplain,
+       channel_outer = .fg_water_surface_outer(channel), floodplain_outer = .fg_water_surface_outer(floodplain))
+}
+
+.fg_water_surface_extent <- function(rem,flowline,level) {
     mask <- terra::ifel(rem <= level, 1, NA)
     polys <- terra::disagg(terra::as.polygons(mask))
     if (nrow(polys) == 0L) stop("No inundation was found at the selected elevation.", call. = FALSE)
@@ -40,16 +47,12 @@ water_surface_extents <- function(rem, flowline, channel_elevation,
     if (!nrow(result)) stop("No inundated area intersects the flowline.", call. = FALSE)
     sf::st_sf(water_surface_elevation = rep(as.numeric(level), nrow(result)),
               geometry = sf::st_geometry(result))
-  }
-  outer <- function(x) {
+}
+
+.fg_water_surface_outer <- function(x) {
     p <- suppressWarnings(sf::st_cast(sf::st_geometry(x), "POLYGON"))
     filled <- sf::st_sfc(lapply(p, function(z) sf::st_polygon(list(z[[1L]]))),
                          crs = sf::st_crs(x))
     sf::st_sf(water_surface_elevation = rep(x$water_surface_elevation[1L], length(filled)),
               geometry = filled)
-  }
-  channel <- extent(channel_elevation)
-  floodplain <- extent(floodplain_elevation)
-  list(channel = channel, floodplain = floodplain,
-       channel_outer = outer(channel), floodplain_outer = outer(floodplain))
 }

@@ -10,7 +10,8 @@ cross_section_regions(
   floodplain,
   centerline_spacing_m = 2,
   smoothing_refinements = 2L,
-  prepare_channel = TRUE
+  prepare_channel = TRUE,
+  channel_only = FALSE
 )
 }
 \arguments{
@@ -28,6 +29,10 @@ raw polygon centerline before partitioning the floodplain. Raw channel,
 reference centerline and branch review polygons remain in the result.
 Cleanup uses 0.5 m envelope padding, a 1 m minimum protrusion depth and
 attachment depth at least half the attachment endpoint chord width.}
+
+\item{channel_only}{Derive only channel components and centerlines, without
+requiring a floodplain partition. Intended for longitudinal-reference inputs;
+FALSE retains the ordinary three-region cross-section workflow.}
 }
 \value{
 A list with region_polygons (three multipart parent features), regions

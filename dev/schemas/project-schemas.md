@@ -1,5 +1,153 @@
 # Schemas
 
+## Whole-route coverage and declared channel topology
+
+`channel_reference_candidate()` method `supported-channel-reference-v3` selects
+one continuous component containing both construction endpoints (one micrometre
+numerical boundary tolerance), and requires a complete, nonfragmented native
+reference spanning their context-route measures. Internal Flowline guide
+excursions do not redefine the channel; `guide_outside_channel`, construction
+endpoints and metre diagnostics retain review evidence. The candidate does not
+accept bankfull interpretation, postprocessing or a Study frame.
+
+`stream_flowline_parentage()` applies saved-corridor membership independently
+of common Flowline stationing. It rejects competing parents, cycles and multiple
+outlets without assigning a confluence location or copying old offsets.
+`reconcile_channel_reach_sequence()` retains a downstream context reference for
+tributaries until native junction reconciliation establishes physical ownership.
+`cross_section_regions(channel_only=TRUE)` retains the established channel
+preparation/centerline recipe while omitting an unrelated overbank partition.
+Its cache key is distinct; the default three-region behavior and keys are unchanged.
+
+`channel_reference_core_support()` counts unique native-grid cells touched by
+retained reference/channel geometry, separating valid terrain, valid REM and
+complete executed focal neighborhoods. It retains file-backed touched-cell and
+coverage evidence. Unlike requested-domain totals, these counts describe the
+retained core. They are evidence, not a universal all-cells acceptance rule or
+qualification of cartographic postprocessing. Inputs must share the executed grid.
+
+`channel_reference_reach_ownership()` projects saved construction Reach boundary
+controls, or the already reconciled pre-junction channel cuts, uniquely onto the
+final Stream reference. Construction and canonical control points remain
+separate evidence; original construction-to-cut distance retains its meaning,
+with an additive control-to-cut distance. Its Reach lines
+partition that exact geometry once, beginning at the resolved tributary junction;
+new `from_distance_m`/`to_distance_m`/`length_m` values are physical metres, not
+copied Flowline measures. Original boundary points and projection distances remain
+evidence. Reversed, ambiguous or collapsed intervals fail; no frame is accepted.
+Supported `derive_reach_flowlines(ownership=...)` validates the full fixed-endpoint
+raw/smoothed pair before clipping each to ownership. Owned crossings can differ;
+the delivered path remains the exact canonical smoothed interval, without snapping.
+
+`flowline_support_points()` retains the complete context geometry's finite sample
+pool and original context measures. The dependency area buffers saved reference
+support by the executed IDW radius plus the focal half-diagonal, conservatively
+circumscribed for GEOS arc approximation. Missing samples inside it fail. Missing
+outer samples are recorded as exclusions and cannot influence requested REM
+cells; they are never filled. Ordinary owned `flowline_points()` remains strict.
+
+`channel_reference_support()` inspects requested reference/source polygons on
+the exact DEM grid, including missing cells outside its extent. Its coverage
+table has domain, requested/valid/missing cells and a terrain-only status;
+terminal sf rows retain requested versus available route context. Source terminal
+windows include the recorded additional margin. A horizontally equivalent logical
+XY domain may carry the terrain's verified compound CRS without coordinate or
+elevation transformation. No terrain is extrapolated or pooled. Optional
+`event_processing_support(profile=...)` inspects a proposal without revising the Event.
+
+`reconcile_channel_reach_sequence()` assembles exact incident cuts from the
+original fixed contexts. Interior pieces join through existing common vertices;
+fragmented overlays use the canonical interior between incident transition
+anchors. That complete interval must match both seam results within one
+micrometre before joining at a canonical vertex. Canonical interior joins are
+recorded; physical divergences and ambiguous seams still fail.
+`reconcile_channel_junction()`
+uses independent parent/tributary channel intersection and all three branch
+controls, preserving an exact shared skeleton node and removing the duplicated
+tributary parent tail. `connect_channel_reference_network()` requires every saved
+Stream and one outlet, rejects cycles/unknown parents and overlapping junction
+neighborhoods, and derives new physical-metre offsets/lengths from reconciled
+geometry. Original geometry and quantitative evidence remain separate. Status is
+`REVIEW_CANDIDATE` with `UNQUALIFIED` support; no legacy measure fields, governed
+frame identifiers or accepted calibration are produced.
+
+Junction method `shared-channel-junction-v2` uses the tributary's unique most-
+upstream shared-channel exit as its branch control. Earlier overlap parts belong
+to disposable downstream context and are counted separately; they need not form
+one continuous reference within the parent footprint. The parent still needs one
+continuous shared interval. Source geometries are retained and all three native
+incident paths must remain contained with exact nodes and nonduplicated ownership.
+This implements parent-tail removal without reconciling Hydro sources.
+
+## Channel reference transition candidates
+
+`reconcile_channel_references()` reads two directed simple projected XY reference
+lines, their independently selected channel footprints and one saved Reach
+ownership boundary point. It creates transient `original`, `reconciled`,
+`overlap`, `transition`, `boundary`, `source_boundary` sf evidence plus diagnostics.
+`reconciled` has downstream/upstream roles, physical `length_m`,
+`from_distance_m` and `to_distance_m`; intervals partition the path once.
+Diagnostics identify `shared-channel-skeleton-v2`, `REVIEW_CANDIDATE`,
+`UNQUALIFIED` computational support, boundary spacing, original gap/length,
+replacement/transition/reconciled lengths, projection distance and overlap area.
+`transition_source` distinguishes retained continuous linework from a shared
+Voronoi reconstruction; `containment_tolerance_m` records numerical boundary tolerance.
+Equally nearest contained attachments are tested as complete paths. Competing
+equal-cost geometries fail by default; explicit `review_equal_cost=TRUE` retains
+all alternatives, their geometry IDs and a review flag, displaying one candidate
+in reproducible geometry-hash order. That order declares no scientific preference.
+These are local candidates, not legacy Flowline replacements, calibrated measures
+or governed FGDB seam/frame identities. No original fields or geometry are changed.
+Floodplain/XS spacing are not inputs. The owning target is
+`FGDB/dev/schemas/cross-section-reference-binding.md`.
+The optional `owned_flowlines` profile identifies
+`supported-shared-channel-skeleton-v2`: two exact adjacent construction intervals
+share the supplied boundary. Unique endpoint projections and continuous overlap
+entry/exit remove processing context before reconciliation. Complete original
+references remain in `original`; `discarded_context_length_m` is included in
+replaced-tail accounting. Fully shared context is allowed. Exact connected GEOS
+pieces are merged without bridging real gaps. Existing callers keep their profile.
+
+`channel_reference_candidate()` reads a fixed-context REM, context/owned
+construction Flowlines and channel level. The unique threshold component containing
+both owned endpoints is selected with a one-micrometre numerical tolerance;
+other components retain `PROCESSING_FRINGE` dispositions. Raw/prepared channel,
+raw/smoothed reference, context/core geometry and review diagnostics remain
+separate, including guide excursions. Missing complete reference span, endpoint
+membership or a partial skeleton fallback fails. The
+existing reference recipe is reused; no stable frame, legacy centerline export
+or changed cross-section stationing is claimed.
+RAS local reference content keys likewise exclude floodplain geometry and XS
+spacing while retaining channel/Flowline preparation inputs, exact reference
+WKB/CRS and family. Complete layout provenance still includes floodplain inputs.
+
+## RAS-style local reference profile
+
+`cross_section_layout(..., station_reference="channel_centerline")` is explicit
+method `polygon-centerline-v12`. Existing calls default to Flowline-based v11;
+neither `cross_section()` enrichment nor existing client units change. V12
+selects the single smoothed channel centerline from matched prepared artifacts,
+rejects missing/multiple/partial-skeleton references and samples physical metre
+spacing beginning at half-spacing. Construction Flowline and accepted v10
+pruning/v11 routing remain separate from the station reference.
+
+The result adds `station_reference` (sf LINESTRING) and `reference_positions`
+(sf POINTs keyed by candidate_id). Sections add `cross_section_type=RAS_STYLE`,
+`reference_family=BANKFULL_CENTERLINE`, exact content-qualified local reference
+identity, Reach-local scope, metre distance units and original anchor coordinates.
+`cross_section_layout_review()` flags `REVIEW_REQUIRED` when an edit detaches its
+channel segment from its anchor rather than silently changing stationing.
+`check_cross_section_reference()` validates these fields, pairings, identities,
+units, chainages, point geometry and actual anchor status. `check_cross_section_layout()`
+retains all established geometry/field checks. Empty or unsupported references
+must not silently fall back to Flowline.
+
+These are local physical distances, not calibrated `km_to_mouth` or FGDB frame
+identities. The [FGDB binding](../../../FGDB/dev/schemas/cross-section-reference-binding.md)
+owns the normalized target and local subset. FG Studio persists this profile as
+schema 10 without changing older schema-9 draft bytes. The historical method
+profiles below retain their own station references and meanings.
+
 Open-source replacements for legacy ArcPy-derived vector products follow
 [FGDB's legacy-derived-feature compatibility profile](../../../FGDB/dev/schemas/legacy-derived-feature-compatibility.md)
 and the package's

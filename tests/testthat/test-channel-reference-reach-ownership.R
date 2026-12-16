@@ -1,0 +1,36 @@
+test_that("final Reach ownership follows the canonical reference and ignores legacy measures", {
+  line<-function(x)sf::st_sf(geometry=sf::st_sfc(sf::st_linestring(matrix(x,ncol=2,byrow=TRUE)),crs=26915))
+  reference<-line(c(10,0,50,0,50,20,100,20))
+  construction<-rbind(line(c(0,0,50,10)),line(c(50,10,100,0)))
+  construction$reach_id<-c("a","b");construction$ReachName<-c("R1","R2")
+  construction$reach_order<-1:2;construction$from_measure<-c(100,900)
+  x<-channel_reference_reach_ownership(reference,construction)
+  expect_equal(x$reaches$from_distance_m,c(0,50))
+  expect_equal(x$reaches$to_distance_m,c(50,110))
+  expect_equal(sum(x$reaches$length_m),as.numeric(sf::st_length(reference)))
+  expect_equal(x$diagnostics$duplicate_length_m,0,tolerance=1e-6)
+  expect_identical(unname(sf::st_coordinates(x$reaches[1,])[1,1:2]),c(10,0))
+  expect_identical(unname(tail(sf::st_coordinates(x$reaches[1,]),1)[1,1:2]),
+    unname(sf::st_coordinates(x$reaches[2,])[1,1:2]))
+  expect_equal(as.numeric(sf::st_distance(x$boundaries,reference)),0)
+  one<-channel_reference_reach_ownership(reference,construction[1,])
+  expect_equal(one$reaches$length_m,110)
+  expect_equal(nrow(one$boundaries),0)
+  reversed<-construction;reversed$reach_order<-2:1
+  expect_error(channel_reference_reach_ownership(reference,reversed),"exact boundary")
+})
+
+test_that("pre-junction canonical cuts preserve resolved controls through final ownership", {
+  line<-function(x)sf::st_sf(geometry=sf::st_sfc(sf::st_linestring(matrix(x,ncol=2,byrow=TRUE)),crs=26915))
+  reference<-line(c(0,-1,100,-1,100,1,0,1))
+  construction<-rbind(line(c(0,0,50,0)),line(c(50,0,100,0)))
+  construction$reach_id<-c("a","b");construction$ReachName<-c("R1","R2");construction$reach_order<-1:2
+  cut<-sf::st_sf(geometry=sf::st_sfc(sf::st_point(c(50,-1)),crs=26915))
+  expect_error(channel_reference_reach_ownership(reference,construction),"equally near")
+  x<-channel_reference_reach_ownership(reference,construction,cut)
+  expect_equal(x$reaches$length_m,c(50,152))
+  expect_equal(x$boundaries$projection_distance_m,1)
+  expect_equal(x$boundaries$control_projection_distance_m,0)
+  expect_identical(sf::st_as_binary(sf::st_geometry(x$control_boundaries)),sf::st_as_binary(sf::st_geometry(cut)))
+  expect_error(channel_reference_reach_ownership(reference,construction,cut[0,]),"one ordered")
+})

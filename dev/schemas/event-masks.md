@@ -62,3 +62,27 @@ a Survey Event.
 
 This additive API serves FG Studio's isolated development runtime. It does not
 upgrade ohwm2, RegionalCurve, toolbox, QGIS or shared production installations.
+
+## Separate processing support
+
+Acquisition-group `settings` may add positive metre fields `reference_context_m`
+and `source_margin_m`. Both are required together; absence retains legacy keys
+and ownership products. `event_processing_support(context, group)` returns the
+requested reference/source polygons. It buffers children before parent unions,
+converts metres to Event units and never intersects support with ownership.
+
+The existing manifest adds `processing_support`, schema
+`PROCESSING_SUPPORT_MASKS_1`, with `PROCESSING_SUPPORT_1` profile and products for
+each existing owner at both roles. `support-NNNN.tif` files have the same grid,
+Byte/One/NoData, hash and lifecycle contract as ownership masks. Each product
+retains role, level, id, plan, valid_cells, bytes and sha256; no ownership parent
+intersection is applied. The key includes profile, geometry and assigned Streams.
+Readers verify the complete role/owner set as well as grids and hashes.
+
+These are requested domains, not observed source coverage. See
+[FGDB's support contract](../../../FGDB/dev/schemas/reference-computational-support.md)
+for the local asset-chain binding and its distinction from enterprise authority.
+`detrend_supported()` applies IDW on a focal-halo grid before trimming to a
+reference mask, with native file-backed neighborhood/coverage evidence; it does
+not change `detrend()` or fabricate missing terrain. Complete Stream context
+points are interpolation inputs, separate from owned/mouth-referenced points.

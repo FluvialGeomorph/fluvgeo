@@ -14,10 +14,12 @@
 #'   reference crossing.
 #' @param downstream_lines Optional downstream NLDI lines for deterministic or
 #'   offline execution. When NULL, NLDI is queried from the terminal COMID.
+#' @param navigation_distance_km Downstream reference-query distance. Increase
+#'   with processing context so the query can reach the new source-domain cap.
 #' @return One-row data frame containing the selected raster cell and evidence.
 #' @export
 locate_stream_outlet <- function(dem,reference_lines,search_radius_m=200,
-                                 crossing_radius_m=30,downstream_lines=NULL) {
+                                 crossing_radius_m=30,downstream_lines=NULL,navigation_distance_km=1) {
   if(length(dem)!=1L || is.na(dem) || !file.exists(dem))
     stop("Supply one existing Hydro DEM.")
   if(!inherits(reference_lines,"sf") || is.na(sf::st_crs(reference_lines)) ||
@@ -34,6 +36,11 @@ locate_stream_outlet <- function(dem,reference_lines,search_radius_m=200,
   raster <- terra::rast(dem)
   if(terra::nlyr(raster)!=1L || terra::is.lonlat(raster))
     stop("Use one projected Hydro DEM layer.")
+  if(length(navigation_distance_km)!=1L || !is.finite(navigation_distance_km) || navigation_distance_km<=0)
+    stop("Use a positive downstream reference-query distance in kilometres.")
+  metres <- .fg_horizontal_metres(raster)
+  search_radius_m <- search_radius_m/metres
+  crossing_radius_m <- crossing_radius_m/metres
   lines <- sf::st_transform(reference_lines,terra::crs(raster))
   ids <- unique(as.character(lines$source_id))
   merged <- lapply(ids,function(id) {
@@ -55,7 +62,7 @@ locate_stream_outlet <- function(dem,reference_lines,search_radius_m=200,
   endpoint <- terminal_xy[nrow(terminal_xy),]
 
   if(is.null(downstream_lines)) downstream_lines <- tryCatch(
-    drainage_navigation_service(terminal_id,"DM",1),error=function(e) NULL)
+    drainage_navigation_service(terminal_id,"DM",navigation_distance_km),error=function(e) NULL)
   next_line <- NULL;next_id <- NA_character_
   if(inherits(downstream_lines,"sf") && nrow(downstream_lines) &&
      !is.na(sf::st_crs(downstream_lines))) {
@@ -78,20 +85,14 @@ locate_stream_outlet <- function(dem,reference_lines,search_radius_m=200,
     }
   }
 
+  scratch <- tempfile("outlet-support-");dir.create(scratch)
+  on.exit(unlink(scratch,recursive=TRUE),add=TRUE)
   window <- terra::crop(raster,terra::ext(endpoint[1]+c(-search_radius_m,search_radius_m),
-    endpoint[2]+c(-search_radius_m,search_radius_m)),snap="out")
-  values <- terra::values(window,mat=FALSE)
-  valid <- matrix(!is.na(values),nrow=terra::nrow(window),byrow=TRUE)
-  pad <- matrix(FALSE,nrow(valid)+2L,ncol(valid)+2L)
-  pad[2:(nrow(valid)+1L),2:(ncol(valid)+1L)] <- valid
-  boundary <- valid
-  for(dr in -1:1) for(dc in -1:1) if(dr!=0 || dc!=0)
-    boundary <- boundary & pad[(2+dr):(nrow(valid)+1L+dr),(2+dc):(ncol(valid)+1L+dc)]
-  boundary <- valid & !boundary
-  cells <- which(as.vector(t(boundary)))
-  if(!length(cells)) stop("No valid Stream-cap cells occur near the downstream reference endpoint.")
-  xy <- terra::xyFromCell(window,cells)
-  z <- values[cells]
+    endpoint[2]+c(-search_radius_m,search_radius_m)),snap="out",filename=file.path(scratch,"window.tif"),
+    wopt=list(datatype=terra::datatype(raster)))
+  valid <- !is.na(window)
+  interior <- terra::focal(valid,3,fun="min",fillvalue=0,filename=file.path(scratch,"interior.tif"))
+  boundary <- valid & interior==0
   crossing_xy <- endpoint;method <-
     "Lowest Hydro DEM boundary cell near terminal NHDPlus endpoint (NLDI continuation unavailable)"
   if(!is.null(next_line)) {
@@ -106,16 +107,27 @@ locate_stream_outlet <- function(dem,reference_lines,search_radius_m=200,
       method <- "Lowest Hydro DEM boundary cell near next-downstream NLDI cap crossing"
     } else next_id <- NA_character_
   }
-  distance <- sqrt(rowSums(sweep(xy,2,crossing_xy,"-")^2))
-  local <- which(distance<=if(is.na(next_id)) search_radius_m else crossing_radius_m)
-  if(!length(local)) stop("No valid DEM boundary cell occurs near the downstream crossing.")
-  candidates <- local[z[local]==min(z[local])]
-  selected <- candidates[order(distance[candidates],cells[candidates])][1]
-  global_cell <- terra::cellFromXY(raster,matrix(xy[selected,],nrow=1))
-  data.frame(cell=global_cell,x=xy[selected,1],y=xy[selected,2],
-    elevation=z[selected],terminal_source_id=terminal_id,next_source_id=next_id,
+  # Keep expanded search windows file-backed. Native reductions restrict the
+  # final vector conversion to cells tied on minimum elevation AND distance.
+  distance <- sqrt((terra::init(window,"x")-crossing_xy[1])^2+
+    (terra::init(window,"y")-crossing_xy[2])^2)
+  distance <- terra::writeRaster(distance,file.path(scratch,"distance.tif"),datatype="FLT8S")
+  candidates <- terra::ifel(boundary & distance<=if(is.na(next_id)) search_radius_m else crossing_radius_m,
+    window,NA,filename=file.path(scratch,"candidates.tif"),wopt=list(datatype=terra::datatype(window)))
+  count <- terra::global(!is.na(candidates),"sum",na.rm=TRUE)[1,1]
+  if(!is.finite(count) || count==0) stop("No valid DEM boundary cell occurs near the downstream crossing.")
+  minimum <- terra::global(candidates,"min",na.rm=TRUE)[1,1]
+  nearest <- terra::ifel(candidates==minimum,distance,NA,filename=file.path(scratch,"nearest.tif"),wopt=list(datatype="FLT8S"))
+  best_distance <- terra::global(nearest,"min",na.rm=TRUE)[1,1]
+  best <- terra::ifel(nearest==best_distance,window,NA,filename=file.path(scratch,"best.tif"),
+    wopt=list(datatype=terra::datatype(window)))
+  tied <- terra::crds(terra::as.points(best,values=TRUE,na.rm=TRUE))
+  cells <- terra::cellFromXY(raster,tied);selected <- which.min(cells)
+  xy <- tied[selected,]
+  data.frame(cell=cells[selected],x=xy[1],y=xy[2],
+    elevation=minimum,terminal_source_id=terminal_id,next_source_id=next_id,
     crossing_x=crossing_xy[1],crossing_y=crossing_xy[2],
-    crossing_distance_m=distance[selected],candidate_cells=length(local),
+    crossing_distance_m=best_distance*metres,candidate_cells=count,
     method=method)
 }
 

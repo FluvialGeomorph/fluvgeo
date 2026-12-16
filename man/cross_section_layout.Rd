@@ -15,7 +15,8 @@ cross_section_layout(
   smoothing_refinements = 2L,
   region_artifacts = NULL,
   overbank_angle_limit_deg = 30,
-  allow_overbank_bends = TRUE
+  allow_overbank_bends = TRUE,
+  station_reference = c("flowline", "channel_centerline")
 )
 }
 \arguments{
@@ -50,6 +51,11 @@ provide tentative targets before ordered assignment and routing.}
 \item{allow_overbank_bends}{Allow additional floodplain vertices for
 deconfliction. Defaults to TRUE. Polygon-contained routes may have
 multiple vertices away from the centerline; there is no one-bend cap.}
+
+\item{station_reference}{Reference used for layout distances and centers.
+\code{"flowline"} preserves existing v11 callers. \code{"channel_centerline"} uses
+the prepared channel's single polygon centerline for RAS-style v12 layout.
+These are Reach-local physical distances, not calibrated Study Area stations.}
 }
 \value{
 A list with sections (sf lines with at least two XY vertices), paths (separate side
@@ -61,6 +67,10 @@ A list with sections (sf lines with at least two XY vertices), paths (separate s
   conflicts remain explicit. Seq increases upstream.
   boundary_chains and boundary_anchors retain directed ordering edges and
   generated bank/planned outer targets in the feature CRS unit.
+  RAS-style results add station_reference and reference_positions with exact
+  local geometry identity, metre chainage and generated layout-anchor evidence.
+  Detached manually edited channel segments retain their anchors and receive
+  reference_position_status REVIEW_REQUIRED rather than silent repositioning.
   Source/prepared channel polygons, the raw channel reference centerline and
   lobe review polygons retain channel-cleanup evidence. Per-side geodesic and
   group-routing flags distinguish generated evidence. channel_oriented checks

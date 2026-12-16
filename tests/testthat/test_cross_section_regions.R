@@ -1,3 +1,15 @@
+test_that("channel-only references reuse the channel method without overbank partitioning", {
+  f<-layout_fixture()
+  all<-cross_section_regions(f$line,f$channel,f$floodplain)
+  channel<-cross_section_regions(f$line,f$channel,f$channel,channel_only=TRUE)
+  expect_identical(unique(channel$regions$region),"channel")
+  expect_identical(sf::st_as_binary(sf::st_geometry(channel$centerlines)),
+    sf::st_as_binary(sf::st_geometry(all$centerlines[all$centerlines$region=="channel",])))
+  expect_false(identical(channel$input_key,all$input_key))
+  expect_identical(cross_section_regions_key(f$line,f$channel,f$floodplain,2,2),
+    cross_section_regions_key(f$line,f$channel,f$floodplain,2,2,channel_only=FALSE))
+})
+
 test_that("three descending-bank regions partition a known rectangle and preserve centerline evidence", {
   f <- layout_fixture()
   x <- cross_section_regions(f$line,f$channel,f$floodplain)

@@ -16,6 +16,13 @@
     study=geometry(x$ctx$study_area),stream=geometry(stream),reaches=geometry(reaches),
     wkt=x$crs$wkt,cell_size=x$settings$cell_size,anchor=c(0,0),
     terra=as.character(utils::packageVersion("terra")),gdal=unname(sf::sf_extSoftVersion()["GDAL"]))
+  support <- .fg_support_profile(x$settings)
+  if(!is.null(support)) {
+    recipe$processing_support <- support
+    recipe$support_stream_ids <- sort(x$g$streams$stream_id)
+    recipe$support_geometry <- geometry(x$ctx$streams)
+    recipe$support_reaches <- geometry(x$ctx$reaches)
+  }
   unclass(as.character(openssl::sha256(serialize(recipe,NULL,version=2))))
 }
 
@@ -100,6 +107,11 @@ event_mask_key <- function(context,selection,group,stream_id) {
 #'   written last. Interrupted attempts
 #'   are incomplete. Applications should stage the directory and publish it only
 #'   after checking that the original request is still current. No DEM is read.
+#'   Events with explicit reference_context_m/source_margin_m settings also write
+#'   a separately keyed PROCESSING_SUPPORT_MASKS_1 record and support GeoTIFFs.
+#'   Ownership products retain their original parent intersection and identities;
+#'   processing support is never clipped to ownership. Requested extents do not
+#'   establish source coverage or scientific qualification.
 #' @export
 write_event_masks <- function(context, selection, group, stream_id, directory, study_mask_source=NULL, ...) {
   legacy <- list(...)
@@ -167,6 +179,10 @@ write_event_masks <- function(context, selection, group, stream_id, directory, s
     software=list(fluvgeo=as.character(utils::packageVersion("fluvgeo")),
       terra=as.character(utils::packageVersion("terra")),sf=as.character(utils::packageVersion("sf")),
       geospatial=as.list(sf::sf_extSoftVersion())))
+  x$stream_id <- stream_id
+  support <- .fg_write_support_masks(x,directory)
+  if(!is.null(support)) manifest$processing_support <- support
+  if(!identical(x$hashes,vapply(x$paths,.fg_dem_hash,character(1)))) stop("Mask inputs changed during processing.")
   .fg_mask_checkpoint(directory)
   .fg_dem_json(manifest,file.path(directory,"verified.json"))
   manifest
@@ -183,6 +199,7 @@ read_event_masks <- function(directory,verify=TRUE) {
   m <- jsonlite::read_json(path,simplifyVector=TRUE)
   # Preserve the nested product/plan records rather than simplifying to a table.
   m$products <- jsonlite::read_json(path,simplifyVector=FALSE)$products
+  m$processing_support <- jsonlite::read_json(path,simplifyVector=FALSE)$processing_support
   if(!identical(m$schema,"EVENT_MASKS_1") || length(m$products)<2L) stop("Unsupported mask manifest.")
   size <- m$grid$cell_size
   if(!is.numeric(size) || length(size)!=1L || !is.finite(size) || size<=0 ||
@@ -218,5 +235,6 @@ read_event_masks <- function(directory,verify=TRUE) {
       stop("Saved mask metadata differs from verified manifest.")
     if(!is.null(parent)) .fg_mask_parent(parent,r)
   }
+  .fg_read_support_masks(m,directory,verify)
   m
 }

@@ -18,6 +18,11 @@
 #'   direction authority.
 #' @param connectivity_tolerance Maximum permitted gap between consecutive
 #'   reference lines, in reference CRS map units. Defaults to 0.01.
+#' @param ownership Optional Stream ownership polygon. Supply the complete raw
+#'   and smoothed context routes with their fixed matching endpoints. After that
+#'   association is checked, each canonical route is intersected with ownership.
+#'   Their distinct boundary crossings need not coincide; delivered geometry is
+#'   the exact owned interval of the smoothed context route, with no endpoint snap.
 #' @return A list containing \code{flowlines} (one downstream-to-upstream feature per
 #'   Reach with legacy \code{ReachName}, \code{from_measure}, and \code{to_measure}
 #'   fields; measures are continuous kilometres from the selected Stream outlet),
@@ -32,7 +37,7 @@
 #' @export
 derive_reach_flowlines <- function(raw_flowline, smoothed_flowline,
                                    reference_lines, reach_mappings, reaches,
-                                   dem, connectivity_tolerance = 0.01) {
+                                   dem, connectivity_tolerance = 0.01, ownership=NULL) {
   check_line <- function(x, label) {
     if (!inherits(x, "sf") || nrow(x) != 1L || is.na(sf::st_crs(x)) ||
         sf::st_is_longlat(x) || sf::st_is_empty(x) || !sf::st_is_valid(x) ||
@@ -51,6 +56,16 @@ derive_reach_flowlines <- function(raw_flowline, smoothed_flowline,
       smooth_xy[c(1L, nrow(smooth_xy)), , drop = FALSE],
       tolerance = sqrt(.Machine$double.eps), check.attributes = FALSE)))
     stop("raw_flowline and smoothed_flowline must have identical endpoints.")
+  if(!is.null(ownership)) {
+    if(!inherits(ownership,"sf") || !nrow(ownership) ||
+        any(!sf::st_geometry_type(ownership)%in%c("POLYGON","MULTIPOLYGON")) ||
+        any(sf::st_is_empty(ownership)) || any(!sf::st_is_valid(ownership)))
+      stop("Supply valid Stream ownership polygons.")
+    raw_flowline<-trim_flowline_support(raw_flowline,ownership)
+    smoothed_flowline<-trim_flowline_support(smoothed_flowline,ownership)
+    check_line(raw_flowline,"owned raw_flowline")
+    check_line(smoothed_flowline,"owned smoothed_flowline")
+  }
   if (!inherits(reference_lines, "sf") || nrow(reference_lines) < 1L ||
       is.na(sf::st_crs(reference_lines)) || sf::st_is_longlat(reference_lines) ||
       sf::st_crs(reference_lines) != sf::st_crs(raw_flowline) ||
@@ -169,8 +184,12 @@ derive_reach_flowlines <- function(raw_flowline, smoothed_flowline,
   distance <- sqrt(rowSums((projected - matrix(p, nrow(start), 2L,
     byrow = TRUE))^2))
   segment_length <- sqrt(squared)
-  before <- c(0, cumsum(segment_length))[seq_along(segment_length)]
+  after <- cumsum(segment_length)
+  before <- c(0, after)[seq_along(segment_length)]
   along <- before + t * segment_length
+  # Two incident segments project to the same existing vertex. Reuse its one
+  # cumulative measure rather than adding again with different roundoff.
+  along[t==1] <- after[t==1]
   minimum <- min(distance)
   candidates <- along[abs(distance - minimum) <=
     max(sqrt(.Machine$double.eps), minimum * 1e-10)]

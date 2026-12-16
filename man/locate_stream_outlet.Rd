@@ -9,7 +9,8 @@ locate_stream_outlet(
   reference_lines,
   search_radius_m = 200,
   crossing_radius_m = 30,
-  downstream_lines = NULL
+  downstream_lines = NULL,
+  navigation_distance_km = 1
 )
 }
 \arguments{
@@ -25,6 +26,9 @@ reference crossing.}
 
 \item{downstream_lines}{Optional downstream NLDI lines for deterministic or
 offline execution. When NULL, NLDI is queried from the terminal COMID.}
+
+\item{navigation_distance_km}{Downstream reference-query distance. Increase
+with processing context so the query can reach the new source-domain cap.}
 }
 \value{
 One-row data frame containing the selected raster cell and evidence.

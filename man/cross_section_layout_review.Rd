@@ -20,6 +20,8 @@ after edits, without moving geometry or reassigning targets.}
 sf candidates with refreshed endpoint fields, conflict flags and
   left/right endpoint-to-outer-boundary gaps in metres. A zero endpoint gap
   alone does not establish adequate coverage or hydraulic suitability.
+  Where reference anchor coordinates exist, refresh their crossing status
+  without changing the original chainages or reference coordinates.
 }
 \description{
 Recalculate endpoint fields, all-pair collision flags and floodplain endpoint

@@ -3,10 +3,12 @@
 #' @param source Path to a single-band projected elevation GeoTIFF.
 #' @param cutlines An sf object containing polylines with a declared CRS.
 #' @param filename New output GeoTIFF path. Existing files are never overwritten.
+#' @param require_complete Require every cutline and its touched cells to have
+#'   source terrain support. FALSE preserves legacy partial-cutline behavior.
 #' @return Processing evidence, including output path, cutline zone minima,
 #'   rasterization and reference definitions. The source raster is unchanged.
 #' @export
-burn_hydro_cutlines <- function(source,cutlines,filename) {
+burn_hydro_cutlines <- function(source,cutlines,filename,require_complete=FALSE) {
   r <- terra::rast(source)
   if(terra::nlyr(r)!=1L || terra::is.lonlat(r)) stop("Use a single-band projected Stream DEM.")
   if(!inherits(cutlines,"sf") || !nrow(cutlines) || is.na(sf::st_crs(cutlines)) ||
@@ -43,6 +45,13 @@ burn_hydro_cutlines <- function(source,cutlines,filename) {
     lines <- sf::st_transform(display_lines,terra::crs(r),pipeline=operation$definition)
   }
   lines$zone <- seq_len(nrow(lines))
+  if(isTRUE(require_complete)) {
+    bounds <- sf::st_as_sfc(sf::st_bbox(r))
+    covered <- lengths(sf::st_covered_by(lines,bounds))==1L
+    missing <- terra::extract(is.na(r),terra::vect(lines),fun=max,na.rm=TRUE,touches=TRUE)[,2]
+    if(any(!covered) || any(!is.finite(missing) | missing>0))
+      stop("Complete Hydro cutline support is unavailable. Acquire terrain or enlarge source context to include every cutline and its touched cells.")
+  }
   sampled <- terra::extract(r,terra::vect(lines),fun=min,na.rm=TRUE)
   skipped <- lines$zone[!is.finite(sampled[,2])]
   lines <- lines[!lines$zone %in% skipped,,drop=FALSE]
