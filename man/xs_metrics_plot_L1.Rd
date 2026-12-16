@@ -9,7 +9,9 @@ xs_metrics_plot_L1(
   features_sf,
   label_xs = TRUE,
   xs_label_freq = 10,
-  profile_units = "kilometers"
+  profile_units = "kilometers",
+  vert_units = "ft",
+  vertical_datum = "NAVD88"
 )
 }
 \arguments{
@@ -25,6 +27,16 @@ cross section labels.}
 
 \item{profile_units}{character; the units of the longitudinal profile.
 One of "kilometers", "meters", "miles", or "feet"}
+
+\item{vert_units}{Native elevation units of the supplied DEM and raw \code{Z} /
+\code{DEM_Z} fields: "ft" (default) or "m". Shared across all supplied surveys.
+Declares existing units; does not convert source elevations or recalculate
+dimensions. The metrics plot converts only its temporary copy of the
+feet-based \code{Z_smooth} field to metres when "m" is selected.}
+
+\item{vertical_datum}{Datum/reference text for project elevation labels.
+Defaults to "NAVD88" for compatibility. Use NULL or "" to omit an unknown
+datum. This is a label only; no vertical-reference transformation is made.}
 }
 \value{
 A ggplot2 object.
@@ -32,4 +44,10 @@ A ggplot2 object.
 \description{
 Produces a longitudinal plot of Level 1 cross section metrics
 for the input stream reach.
+}
+\details{
+Raw \code{Z} stays in its native units. Only the plotting copy of
+  \code{Z_smooth}, stored in feet by \code{\link{slope_sinuosity}} with either smoothing
+  setting, is converted to metres for \code{vert_units = "m"}. Other metrics and
+  input data are unchanged.
 }

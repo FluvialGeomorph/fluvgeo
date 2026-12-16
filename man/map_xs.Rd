@@ -10,7 +10,9 @@ map_xs(
   dem,
   channel = NULL,
   floodplain = NULL,
-  extent_factor = 1
+  extent_factor = 1,
+  vert_units = "ft",
+  vertical_datum = "NAVD88"
 )
 }
 \arguments{
@@ -27,6 +29,16 @@ requested cross section.}
 
 \item{extent_factor}{numeric; A numeric value used to expand the map
 extent around each cross section.}
+
+\item{vert_units}{Native elevation units of the supplied DEM and raw \code{Z} /
+\code{DEM_Z} fields: "ft" (default) or "m". Shared across all supplied surveys.
+Declares existing units; does not convert source elevations or recalculate
+dimensions. The metrics plot converts only its temporary copy of the
+feet-based \code{Z_smooth} field to metres when "m" is selected.}
+
+\item{vertical_datum}{Datum/reference text for project elevation labels.
+Defaults to "NAVD88" for compatibility. Use NULL or "" to omit an unknown
+datum. This is a label only; no vertical-reference transformation is made.}
 }
 \value{
 a tmap object
@@ -34,4 +46,8 @@ a tmap object
 \description{
 Produces a cross section location map for the specified cross
 section.
+}
+\details{
+Elevation settings change the native DEM legend only. DEM values,
+  hillshade and horizontal map units are unchanged.
 }

@@ -49,6 +49,20 @@
 #'                           write the report.
 #' @param output_format      character; The file format of the report. One of
 #'                           "html_document", "word_document", "pdf_document".
+#' @param vert_units Native elevation units of the supplied DEM and raw \code{Z} /
+#'   \code{DEM_Z} fields: "ft" (default) or "m". Shared across all supplied surveys.
+#'   Declares existing units; does not convert source elevations or recalculate
+#'   dimensions. The metrics plot converts only its temporary copy of the
+#'   feet-based \code{Z_smooth} field to metres when "m" is selected.
+#' @param vertical_datum Datum/reference text for project elevation labels.
+#'   Defaults to "NAVD88" for compatibility. Use NULL or "" to omit an unknown
+#'   datum. This is a label only; no vertical-reference transformation is made.
+#'
+#' @details The caller must supply correctly calculated Level 1 dimensions
+#'   with \code{Z_smooth} in feet, as returned by \code{\link{slope_sinuosity}}, even when
+#'   smoothing is disabled. \code{profile_units} controls longitudinal distance only.
+#'   These elevation settings apply to project data; the optional remotely
+#'   fetched overview retains its separate feet-valued elevation source/legend.
 #'
 #' @return Produces a FluvialGeomorph Level 1 Report in the `output_dir` in the
 #' requested file format.
@@ -66,7 +80,9 @@ level_1_report <- function(stream, flowline_fc, cross_section_fc,
                            aerial = TRUE, elevation = FALSE,
                            xs_label_freq = 5, exaggeration = 10,
                            extent_factor = 1.2,
-                           output_dir, output_format) {
+                           output_dir, output_format,
+                           vert_units = "ft", vertical_datum = "NAVD88") {
+  .fg_level_1_elevation_labels(vert_units, vertical_datum)
 
   # Create list of survey paths
   flowline_points_paths <- list(flowline_points_1, flowline_points_2,
@@ -104,6 +120,8 @@ level_1_report <- function(stream, flowline_fc, cross_section_fc,
                         "dem" = dem,
                         "show_xs_map" = show_xs_map,
                         "profile_units" = profile_units,
+                        "vert_units" = vert_units,
+                        "vertical_datum" = vertical_datum,
                         "aerial" = aerial,
                         "elevation" = elevation,
                         "xs_label_freq" = xs_label_freq,

@@ -54,6 +54,9 @@
 #' @param output_format      character; The file format of the report. One of
 #'                           "html_document", "word_document", "pdf_document".
 #'
+#' @inheritParams level_1_report
+#' @inherit level_1_report details
+#'
 #' @return Produces a FluvialGeomorph Level 1 Report in the `output_dir` in the
 #' requested file format.
 #'
@@ -71,7 +74,9 @@ level_1_report_b <- function(stream, flowline_fc, cross_section_fc,
                            aerial = TRUE, elevation = FALSE,
                            xs_label_freq = 5, exaggeration = 10,
                            extent_factor = 1.2,
-                           output_dir, output_format = "word_document") {
+                           output_dir, output_format = "word_document",
+                           vert_units = "ft", vertical_datum = "NAVD88") {
+  .fg_level_1_elevation_labels(vert_units, vertical_datum)
   # Create list of survey paths
   flowline_points_paths <- list(flowline_points_1, flowline_points_2,
                                 flowline_points_3, flowline_points_4)
@@ -112,6 +117,8 @@ level_1_report_b <- function(stream, flowline_fc, cross_section_fc,
                         "dem" = dem,
                         "show_xs_map" = show_xs_map,
                         "profile_units" = profile_units,
+                        "vert_units" = vert_units,
+                        "vertical_datum" = vertical_datum,
                         "aerial" = aerial,
                         "elevation" = elevation,
                         "xs_label_freq" = xs_label_freq,

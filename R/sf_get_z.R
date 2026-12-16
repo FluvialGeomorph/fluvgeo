@@ -18,7 +18,7 @@ sf_get_z <- function(points, dem) {
   # Extract the dem values at points
   pts_extract <- extract(x = dem, y = vect(points), xy = TRUE)
   # Rename the z field
-  pts_z <- pts_extract %>% rename(z = all_of(dem_bands[1]))
+  pts_z <- pts_extract %>% rename(z = dplyr::all_of(dem_bands[1]))
   
   return(pts_z)
 }

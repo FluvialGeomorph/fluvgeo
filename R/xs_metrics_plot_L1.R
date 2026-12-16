@@ -13,6 +13,11 @@
 #' @param profile_units   character; the units of the longitudinal profile.
 #'                        One of "kilometers", "meters", "miles", or "feet"
 #'
+#' @inheritParams level_1_report
+#' @details Raw \code{Z} stays in its native units. Only the plotting copy of
+#'   \code{Z_smooth}, stored in feet by \code{\link{slope_sinuosity}} with either smoothing
+#'   setting, is converted to metres for \code{vert_units = "m"}. Other metrics and
+#'   input data are unchanged.
 #' @return A ggplot2 object.
 #'
 #' @importFrom assertthat assert_that
@@ -20,16 +25,22 @@
 #' @importFrom tidyr gather
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom ggplot2 ggplot aes geom_line scale_color_manual scale_x_reverse
-#' theme_bw theme labs vars
+#'   theme_bw theme labs vars
 #'
 xs_metrics_plot_L1 <- function(xs_dims_sf,
                                features_sf,
                                label_xs = TRUE,
                                xs_label_freq = 10,
-                               profile_units = "kilometers") {
+                               profile_units = "kilometers",
+                               vert_units = "ft", vertical_datum = "NAVD88") {
+  elevation_labels <- .fg_level_1_elevation_labels(vert_units, vertical_datum)
   # Check parameters
   check_cross_section_dimensions(xs_dims_sf, "level_1")
   check_features(features_sf)
+
+  # slope_sinuosity() retains native Z but always returns working Z_smooth in
+  # feet, even with smoothing disabled. Convert only this local plotting copy.
+  if (vert_units == "m") xs_dims_sf$Z_smooth <- xs_dims_sf$Z_smooth * 0.3048
 
   # Calculate a unit conversion coefficient from kilometers to other units
   unit_coef <- switch(profile_units,
@@ -48,8 +59,8 @@ xs_metrics_plot_L1 <- function(xs_dims_sf,
   # Define `metrics` factor labels
   km_to_mouth_label <- paste0("Longitudinal Distance (", profile_units, ")")
   metrics_labels <- c("Watershed Area (sq mile)",
-                      "Elevation (NAVD88 ft)",
-                      "Smoothed Elevation (NAVD88 ft)",
+                      elevation_labels$short,
+                      elevation_labels$smoothed,
                       "Slope",
                       "Sinuosity")
 
@@ -81,11 +92,9 @@ xs_metrics_plot_L1 <- function(xs_dims_sf,
   # Define metric colors by `metrics_labels`. Inspired by palettes from
   # https://www.tumblr.com/search/wes%20anderson%20palette - Moonrise Kingdom
   # using names from `colors()`.
-  metrics_cols <- c("Watershed Area (sq mile)"       = "coral3",
-                    "Elevation (NAVD88 ft)"          = "darkgoldenrod4",
-                    "Smoothed Elevation (NAVD88 ft)" = "mediumpurple4",
-                    "Slope"                          = "indianred4",
-                    "Sinuosity"                      = "darkolivegreen")
+  metrics_cols <- stats::setNames(
+    c("coral3", "darkgoldenrod4", "mediumpurple4", "indianred4", "darkolivegreen"),
+    metrics_labels)
 
   # Determine cross section label frequency
   labeled_xs <- ((xs_dims$Seq + xs_label_freq) %% xs_label_freq) == 0

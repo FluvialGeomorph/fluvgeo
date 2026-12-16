@@ -14,6 +14,7 @@
 #' @param extent              character; The extent of the cross section to
 #'                            plot. One of "all", "floodplain", or "channel".
 #'
+#' @inheritParams level_1_report
 #' @return A ggplot2 object.
 #'
 #' @details This function is used to plot the cross section profile from a
@@ -33,7 +34,9 @@
 #'               element_blank element_line element_text labs
 #'
 xs_compare_plot_L1 <- function(stream, xs_number, xs_pts_sf_list,
-                               extent = "all") {
+                               extent = "all", vert_units = "ft",
+                               vertical_datum = "NAVD88") {
+  elevation_labels <- .fg_level_1_elevation_labels(vert_units, vertical_datum)
   # Check parameters
 
   # Extract data frames (for ggplot2) from the sf objects
@@ -98,6 +101,6 @@ xs_compare_plot_L1 <- function(stream, xs_number, xs_pts_sf_list,
                        as.character(xs_number),
                        " (", as.character(extent), " stations)"),
          x = "Station Distance (feet, from left descending bank, looking downstream)",
-         y = "Elevation (NAVD88 feet)")
+         y = elevation_labels$full)
   return(p)
 }

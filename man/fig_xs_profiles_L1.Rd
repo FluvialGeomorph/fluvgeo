@@ -11,7 +11,9 @@ fig_xs_profiles_L1(
   channel = NULL,
   floodplain = NULL,
   extent_factor = 1,
-  xs_pts_sf_list
+  xs_pts_sf_list,
+  vert_units = "ft",
+  vertical_datum = "NAVD88"
 )
 }
 \arguments{
@@ -34,6 +36,16 @@ section points, one for each survey time period
 to be graphed. Survey list items must be tagged
 with the survey label to be used in the graph
 legend.}
+
+\item{vert_units}{Native elevation units of the supplied DEM and raw \code{Z} /
+\code{DEM_Z} fields: "ft" (default) or "m". Shared across all supplied surveys.
+Declares existing units; does not convert source elevations or recalculate
+dimensions. The metrics plot converts only its temporary copy of the
+feet-based \code{Z_smooth} field to metres when "m" is selected.}
+
+\item{vertical_datum}{Datum/reference text for project elevation labels.
+Defaults to "NAVD88" for compatibility. Use NULL or "" to omit an unknown
+datum. This is a label only; no vertical-reference transformation is made.}
 }
 \value{
 A patchwork figure.

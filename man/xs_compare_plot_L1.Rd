@@ -4,7 +4,14 @@
 \alias{xs_compare_plot_L1}
 \title{Overplot multiple cross section profile surveys}
 \usage{
-xs_compare_plot_L1(stream, xs_number, xs_pts_sf_list, extent = "all")
+xs_compare_plot_L1(
+  stream,
+  xs_number,
+  xs_pts_sf_list,
+  extent = "all",
+  vert_units = "ft",
+  vertical_datum = "NAVD88"
+)
 }
 \arguments{
 \item{stream}{character; The name of the stream.}
@@ -19,6 +26,16 @@ legend.}
 
 \item{extent}{character; The extent of the cross section to
 plot. One of "all", "floodplain", or "channel".}
+
+\item{vert_units}{Native elevation units of the supplied DEM and raw \code{Z} /
+\code{DEM_Z} fields: "ft" (default) or "m". Shared across all supplied surveys.
+Declares existing units; does not convert source elevations or recalculate
+dimensions. The metrics plot converts only its temporary copy of the
+feet-based \code{Z_smooth} field to metres when "m" is selected.}
+
+\item{vertical_datum}{Datum/reference text for project elevation labels.
+Defaults to "NAVD88" for compatibility. Use NULL or "" to omit an unknown
+datum. This is a label only; no vertical-reference transformation is made.}
 }
 \value{
 A ggplot2 object.

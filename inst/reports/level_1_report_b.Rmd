@@ -12,6 +12,8 @@ params:
   dem: ""
   show_xs_map: FALSE
   profile_units: "kilometers"
+  vert_units: "ft"
+  vertical_datum: "NAVD88"
   aerial: TRUE
   elevation: FALSE
   xs_label_freq: 5
@@ -38,7 +40,7 @@ library(terrainr)
 
 ## Study Area Overview
 ```{r aerial_overview, echo=FALSE, warning=FALSE, message=FALSE, results="hide", fig.width=7, fig.height=7, fig.cap="Reach Overview Map"}
-if(aerial) {
+if(params$aerial) {
   print(fluvgeo::map_reach_overview(flowline = params$flowline_sf, 
                                     cross_section = params$cross_section_sf,
                                     background = "aerial",
@@ -48,7 +50,7 @@ if(aerial) {
 ```
 
 ```{r elevation_overview, echo=FALSE, warning=FALSE, message=FALSE, results="hide", fig.width=7, fig.height=7, fig.cap="Reach Elevation Map"}
-if(elevation) {
+if(params$elevation) {
   print(fluvgeo::map_reach_overview(flowline = params$flowline_sf, 
                                     cross_section = params$cross_section_sf,
                                     background = "elevation",
@@ -63,7 +65,9 @@ if(elevation) {
 print(fluvgeo::compare_long_profile(stream = params$stream,
                             flowline_pts_sf_list = params$flowline_pts_sf_list,
                             features_sf = params$features_sf,
-                            profile_units = params$profile_units))
+                            profile_units = params$profile_units,
+                            vert_units = params$vert_units,
+                            vertical_datum = params$vertical_datum))
 ```
 
 ```{r xs_long_profile, echo=FALSE, fig.width=7, fig.height=5, fig.cap="XS Longitudinal Profile Plot"}
@@ -71,7 +75,9 @@ print(fluvgeo::compare_xs_long_profile(stream = params$stream,
                                      xs_pts_sf_list = params$xs_pts_sf_list,
                                      features_sf = params$features_sf,
                                      xs_label_freq = params$xs_label_freq,
-                                     profile_units = params$profile_units))
+                                     profile_units = params$profile_units,
+                                     vert_units = params$vert_units,
+                                     vertical_datum = params$vertical_datum))
 ```
 
 ## Cross Section Metrics
@@ -79,7 +85,9 @@ print(fluvgeo::compare_xs_long_profile(stream = params$stream,
 print(fluvgeo::xs_metrics_plot_L1(xs_dims_sf = params$cross_section_sf,
                                   features_sf = params$features_sf,
                                   xs_label_freq = params$xs_label_freq,
-                                  profile_units = params$profile_units))
+                                  profile_units = params$profile_units,
+                                  vert_units = params$vert_units,
+                                  vertical_datum = params$vertical_datum))
 ```
 
 ## Cross Section Profiles
@@ -95,13 +103,15 @@ cross_section <- params$cross_section_sf %>%
 # Iterate through cross sections
 for(j in cross_section$Seq) {
   # Create cross section profiles plot
-  print(fig_xs_profiles_L1(cross_section = cross_section,
+  print(fluvgeo::fig_xs_profiles_L1(cross_section = cross_section,
                            xs_number = j,
                            dem = dem_rast,
                            channel = params$channel_sf,
                            floodplain = params$floodplain_sf,
                            extent_factor = params$extent_factor,
-                           xs_pts_sf_list = params$xs_pts_sf_list))
+                           xs_pts_sf_list = params$xs_pts_sf_list,
+                           vert_units = params$vert_units,
+                           vertical_datum = params$vertical_datum))
   # Insert vertical white space so that next figure in loop is recognized
   cat('\n')
   # Must set chunk option`results='asis'` to ensure table is drawn properly

@@ -13,6 +13,9 @@
 #' @param extent_factor       numeric; A numeric value used to expand the map
 #'                            extent around each cross section.
 #'
+#' @inheritParams level_1_report
+#' @details Elevation settings change the native DEM legend only. DEM values,
+#'   hillshade and horizontal map units are unchanged.
 #' @return a tmap object
 #'
 #' @importFrom dplyr %>% filter
@@ -23,7 +26,9 @@
 map_xs <- function(cross_section, xs_number, dem,
                    channel = NULL,
                    floodplain = NULL,
-                   extent_factor = 1) {
+                   extent_factor = 1, vert_units = "ft",
+                   vertical_datum = "NAVD88") {
+  elevation_labels <- .fg_level_1_elevation_labels(vert_units, vertical_datum)
   if (!requireNamespace("tmap",quietly=TRUE))
     stop("Package 'tmap' is required to create cross-section maps.",call.=FALSE)
   tm_shape <- tmap::tm_shape; tm_raster <- tmap::tm_raster
@@ -96,7 +101,7 @@ map_xs <- function(cross_section, xs_number, dem,
     tm_raster(col.scale = tm_scale_continuous(values = esri_topo(1000)),
               col_alpha = 0.7,
               col.legend = tm_legend(
-                title = "Elevation \n(NAVD88, ft)",
+                title = elevation_labels$map,
                 reverse = TRUE,
                 frame = FALSE,
                 position = legend_pos)) +

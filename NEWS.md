@@ -1,5 +1,18 @@
 # fluvgeo 2026.11.12.9074
 
+* Repair reporting-test prerequisites: remove stale unconditional namespace
+  imports for optional packages, declare test dependencies, and state the R 4.1
+  minimum already required by the source syntax. Qualify default Level 1 output
+  against a frozen pre-patch reference using all three legacy Cole Creek surveys.
+  Word smoke tests use temporary outputs and local DEM maps.
+
+* Level 1 reports and their project plots accept `vert_units = "ft"` or `"m"`
+  and configurable `vertical_datum` text (NULL/empty omits the datum). Existing
+  feet/NAVD88 defaults remain. Native DEM, `Z` and `DEM_Z` values are preserved;
+  metre metrics plots convert only their temporary feet-based `Z_smooth` copy.
+  These settings do not recalculate dimensions or transform vertical references;
+  the optional fetched elevation overview retains its separate source legend.
+
 * Preserve resolved canonical Reach cut controls through final Stream ownership.
   Reconcile tributaries at their unique upstream shared-channel exit while
   retaining discarded downstream overlap evidence. Assemble unchanged canonical

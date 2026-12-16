@@ -18,6 +18,7 @@
 #'                            with the survey label to be used in the graph
 #'                            legend.
 #'
+#' @inheritParams level_1_report
 #' @return A patchwork figure.
 #'
 #' @importFrom grDevices dev.new dev.off
@@ -28,7 +29,9 @@
 fig_xs_profiles_L1 <- function(cross_section, xs_number, dem,
                                channel = NULL, floodplain = NULL,
                                extent_factor = 1,
-                               xs_pts_sf_list) {
+                               xs_pts_sf_list, vert_units = "ft",
+                               vertical_datum = "NAVD88") {
+  .fg_level_1_elevation_labels(vert_units, vertical_datum)
 
   stream <- unique(cross_section$ReachName)[1]
 
@@ -39,7 +42,8 @@ fig_xs_profiles_L1 <- function(cross_section, xs_number, dem,
                             channel = channel,
                             floodplain = floodplain,
                             dem = dem,
-                            extent_factor = extent_factor)
+                            extent_factor = extent_factor,
+                            vert_units = vert_units, vertical_datum = vertical_datum)
   # Convert the tmap object to a grob and align using a gtable
   map_grb <- tmap::tmap_grob(xs_map)
   gt <- gtable(widths = unit(6, c("in")),
@@ -56,15 +60,18 @@ fig_xs_profiles_L1 <- function(cross_section, xs_number, dem,
   p_all <- fluvgeo::xs_compare_plot_L1(stream = stream,
                                        xs_number = xs_number,
                                        xs_pts_sf_list = xs_pts_sf_list,
-                                       extent = "all")
+                                       extent = "all", vert_units = vert_units,
+                                       vertical_datum = vertical_datum)
   p_fl  <- fluvgeo::xs_compare_plot_L1(stream = stream,
                                        xs_number = xs_number,
                                        xs_pts_sf_list = xs_pts_sf_list,
-                                       extent = "floodplain")
+                                       extent = "floodplain", vert_units = vert_units,
+                                       vertical_datum = vertical_datum)
   p_ch <- fluvgeo::xs_compare_plot_L1(stream = stream,
                                       xs_number = xs_number,
                                       xs_pts_sf_list = xs_pts_sf_list,
-                                      extent = "channel")
+                                      extent = "channel", vert_units = vert_units,
+                                      vertical_datum = vertical_datum)
 
   # Assemble cross section plots
   p_xs <- p_all + p_fl + p_ch +

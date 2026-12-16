@@ -17,6 +17,7 @@
 #' @param xs_label_freq       numeric; An integer indicating the frequency of
 #'                            cross section labels.
 #'
+#' @inheritParams level_1_report
 #' @return A ggplot2 object.
 #'
 #' @details This function is used to plot the cross section longitudinal
@@ -36,12 +37,14 @@
 #' @importFrom rlang .data
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom ggplot2 ggplot aes geom_line scale_color_manual theme_bw alpha
-#' theme element_rect element_blank element_line labs geom_text
+#'   theme element_rect element_blank element_line labs geom_text
 #'
 #'
 compare_xs_long_profile <- function(stream, xs_pts_sf_list, features_sf = NULL,
                                     profile_units = "feet", label_xs = TRUE,
-                                    xs_label_freq = 10) {
+                                    xs_label_freq = 10,
+                                    vert_units = "ft", vertical_datum = "NAVD88") {
+  elevation_labels <- .fg_level_1_elevation_labels(vert_units, vertical_datum)
   # Check parameters
   #check_features(features_sf)
   assert_that(is.logical(label_xs), msg = "label_xs must be logical")
@@ -116,7 +119,7 @@ compare_xs_long_profile <- function(stream, xs_pts_sf_list, features_sf = NULL,
         panel.grid.major = element_line(colour = "grey10", size = 0.1)) +
   labs(title = unique(xs_pts$ReachName),
        x     = profile_units,
-       y     = "Elevation (NAVD88 feet)")
+       y     = elevation_labels$full)
 
   # Draw cross section labels
   xs_line <- geom_line(inherit.aes = FALSE,

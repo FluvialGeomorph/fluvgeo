@@ -13,6 +13,7 @@
 #' @param profile_units        character; the units of the longitudinal profile.
 #'                             One of "kilometers", "meters", "miles", or "feet"
 #'
+#' @inheritParams level_1_report
 #' @return A ggplot2 object.
 #'
 #' @seealso The \code{compare_long_profile} function requires a
@@ -24,11 +25,13 @@
 #' @importFrom rlang .data
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom ggplot2 ggplot aes geom_line scale_color_manual scale_x_reverse
-#' theme_bw alpha theme element_rect element_blank element_line labs
+#'   theme_bw alpha theme element_rect element_blank element_line labs
 #'
 #'
 compare_long_profile <- function(stream, flowline_pts_sf_list,
-                                 features_sf = NULL, profile_units = "feet") {
+                                 features_sf = NULL, profile_units = "feet",
+                                 vert_units = "ft", vertical_datum = "NAVD88") {
+  elevation_labels <- .fg_level_1_elevation_labels(vert_units, vertical_datum)
   # Extract data frames (for ggplot2) from the sf objects
   flowline_pts_df <- purrr::map(flowline_pts_sf_list,
                                 sf::st_drop_geometry)
@@ -80,7 +83,7 @@ compare_long_profile <- function(stream, flowline_pts_sf_list,
                                         linewidth = 0.1)) +
   labs(title = unique(flowline_pts$ReachName),
        x     = profile_units,
-       y     = "Elevation (NAVD88 feet)")
+       y     = elevation_labels$full)
 
   # Label river features
   if(!is.null(features)) {
