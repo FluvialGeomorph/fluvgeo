@@ -64,7 +64,9 @@
 <span>  rationale <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  <span class="va">dsn</span>,</span>
 <span>  previous <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  event_ids <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  event_ids <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  reference_context_m <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  source_margin_m <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -115,6 +117,12 @@ acquisition evidence is retained independently.</p></dd>
 
 <dt id="arg-event-ids">event_ids<a class="anchor" aria-label="anchor" href="#arg-event-ids"></a></dt>
 <dd><p>Existing Reach-owned Survey Event IDs, or character().</p></dd>
+
+
+<dt id="arg-reference-context-m-source-margin-m">reference_context_m, source_margin_m<a class="anchor" aria-label="anchor" href="#arg-reference-context-m-source-margin-m"></a></dt>
+<dd><p>Optional positive metre distances
+for reference context beyond ownership and additional source context. Both
+must be supplied together; NULL retains legacy ownership-only processing.</p></dd>
 
 </dl></div>
     <div id="value">

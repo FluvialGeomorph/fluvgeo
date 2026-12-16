@@ -17,6 +17,10 @@
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/build_logical_stream_links.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/burn_hydro_cutlines.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/cancel_stream_dem_download.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/channel_reference_candidate.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/channel_reference_core_support.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/channel_reference_reach_ownership.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/channel_reference_support.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_bankline_points.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_banklines.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_channel_feature.html</loc></url>
@@ -24,6 +28,7 @@
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_cross_section_dimensions.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_cross_section_layout.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_cross_section_points.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_cross_section_reference.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_crs_3857.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_features.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/check_flowline.html</loc></url>
@@ -39,6 +44,7 @@
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/combine_study_area_polygons.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/compare_long_profile.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/compare_xs_long_profile.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/connect_channel_reference_network.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/connect_stream_network.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/create_stream_network_configuration.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/create_stream_network_observation.html</loc></url>
@@ -53,10 +59,12 @@
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/define_study_streams.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/derive_reach_flowlines.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/detrend.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/detrend_supported.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/discover_stream_dem_files.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/discover_survey_collections.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/estimate_bankfull.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/event_mask_key.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/event_processing_support.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/explore_long_profile.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/extract_synthetic_stream_network.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/fc2sf.html</loc></url>
@@ -66,6 +74,7 @@
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/flowline.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/flowline_metrics.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/flowline_points.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/flowline_support_points.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/fluvgeo.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/gdb_raster2SpatRast.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/get_dem.html</loc></url>
@@ -122,6 +131,9 @@
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/read_study_context.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/read_survey_acquisition_group.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/read_survey_collection_selection.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/reconcile_channel_junction.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/reconcile_channel_reach_sequence.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/reconcile_channel_references.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/record_study_analysis_reference.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/record_study_survey_event.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/record_study_terrain_metadata.html</loc></url>
@@ -164,6 +176,7 @@
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/split_study_reach.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/start_left.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/start_study_context.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/stream_flowline_parentage.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/stream_power.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/study_area_flowline_points.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/study_context_report.html</loc></url>
@@ -183,6 +196,7 @@
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/terrain_to_international_feet.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/terrain_transform_candidates.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/threshold_synthetic_stream_network.html</loc></url>
+<url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/trim_flowline_support.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/validate_stream_network.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/validate_study_analysis_crs.html</loc></url>
 <url><loc>https://fluvialgeomorph.github.io/fluvgeo/reference/validate_study_vertical_reference.html</loc></url>

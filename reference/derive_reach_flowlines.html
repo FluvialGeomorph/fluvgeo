@@ -62,7 +62,8 @@ terrain-derived Flowline, then prepares one continuous Flowline per Reach.</p>
 <span>  <span class="va">reach_mappings</span>,</span>
 <span>  <span class="va">reaches</span>,</span>
 <span>  <span class="va">dem</span>,</span>
-<span>  connectivity_tolerance <span class="op">=</span> <span class="fl">0.01</span></span>
+<span>  connectivity_tolerance <span class="op">=</span> <span class="fl">0.01</span>,</span>
+<span>  ownership <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -104,6 +105,14 @@ direction authority.</p></dd>
 <dt id="arg-connectivity-tolerance">connectivity_tolerance<a class="anchor" aria-label="anchor" href="#arg-connectivity-tolerance"></a></dt>
 <dd><p>Maximum permitted gap between consecutive
 reference lines, in reference CRS map units. Defaults to 0.01.</p></dd>
+
+
+<dt id="arg-ownership">ownership<a class="anchor" aria-label="anchor" href="#arg-ownership"></a></dt>
+<dd><p>Optional Stream ownership polygon. Supply the complete raw
+and smoothed context routes with their fixed matching endpoints. After that
+association is checked, each canonical route is intersected with ownership.
+Their distinct boundary crossings need not coincide; delivered geometry is
+the exact owned interval of the smoothed context route, with no endpoint snap.</p></dd>
 
 </dl></div>
     <div id="value">

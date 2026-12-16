@@ -68,7 +68,8 @@ deconfliction. Return source evidence and diagnostics for local draft workflows.
 <span>  smoothing_refinements <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  region_artifacts <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  overbank_angle_limit_deg <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>  allow_overbank_bends <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  allow_overbank_bends <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  station_reference <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"flowline"</span>, <span class="st">"channel_centerline"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -127,6 +128,13 @@ provide tentative targets before ordered assignment and routing.</p></dd>
 deconfliction. Defaults to TRUE. Polygon-contained routes may have
 multiple vertices away from the centerline; there is no one-bend cap.</p></dd>
 
+
+<dt id="arg-station-reference">station_reference<a class="anchor" aria-label="anchor" href="#arg-station-reference"></a></dt>
+<dd><p>Reference used for layout distances and centers.
+<code>"flowline"</code> preserves existing v11 callers. <code>"channel_centerline"</code> uses
+the prepared channel's single polygon centerline for RAS-style v12 layout.
+These are Reach-local physical distances, not calibrated Study Area stations.</p></dd>
+
 </dl></div>
     <div id="value">
     <h2>Value</h2>
@@ -139,6 +147,10 @@ multiple vertices away from the centerline; there is no one-bend cap.</p></dd>
   conflicts remain explicit. Seq increases upstream.
   boundary_chains and boundary_anchors retain directed ordering edges and
   generated bank/planned outer targets in the feature CRS unit.
+  RAS-style results add station_reference and reference_positions with exact
+  local geometry identity, metre chainage and generated layout-anchor evidence.
+  Detached manually edited channel segments retain their anchors and receive
+  reference_position_status REVIEW_REQUIRED rather than silent repositioning.
   Source/prepared channel polygons, the raw channel reference centerline and
   lobe review polygons retain channel-cleanup evidence. Per-side geodesic and
   group-routing flags distinguish generated evidence. channel_oriented checks

@@ -66,7 +66,8 @@ endpoint is used. Reference hydrography does not determine the extracted path.</
 <span>  <span class="va">reference_lines</span>,</span>
 <span>  search_radius_m <span class="op">=</span> <span class="fl">200</span>,</span>
 <span>  crossing_radius_m <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>  downstream_lines <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  downstream_lines <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  navigation_distance_km <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -95,6 +96,11 @@ reference crossing.</p></dd>
 <dt id="arg-downstream-lines">downstream_lines<a class="anchor" aria-label="anchor" href="#arg-downstream-lines"></a></dt>
 <dd><p>Optional downstream NLDI lines for deterministic or
 offline execution. When NULL, NLDI is queried from the terminal COMID.</p></dd>
+
+
+<dt id="arg-navigation-distance-km">navigation_distance_km<a class="anchor" aria-label="anchor" href="#arg-navigation-distance-km"></a></dt>
+<dd><p>Downstream reference-query distance. Increase
+with processing context so the query can reach the new source-domain cap.</p></dd>
 
 </dl></div>
     <div id="value">

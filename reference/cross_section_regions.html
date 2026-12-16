@@ -63,7 +63,8 @@ artifacts are flow-direction proxies, not hydraulic flow calculations.</p>
 <span>  <span class="va">floodplain</span>,</span>
 <span>  centerline_spacing_m <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  smoothing_refinements <span class="op">=</span> <span class="fl">2L</span>,</span>
-<span>  prepare_channel <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  prepare_channel <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  channel_only <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -94,6 +95,12 @@ raw polygon centerline before partitioning the floodplain. Raw channel,
 reference centerline and branch review polygons remain in the result.
 Cleanup uses 0.5 m envelope padding, a 1 m minimum protrusion depth and
 attachment depth at least half the attachment endpoint chord width.</p></dd>
+
+
+<dt id="arg-channel-only">channel_only<a class="anchor" aria-label="anchor" href="#arg-channel-only"></a></dt>
+<dd><p>Derive only channel components and centerlines, without
+requiring a floodplain partition. Intended for longitudinal-reference inputs;
+FALSE retains the ordinary three-region cross-section workflow.</p></dd>
 
 </dl></div>
     <div id="value">

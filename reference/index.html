@@ -99,6 +99,22 @@
         </td>
         <td><p>Record cancellation after a source DEM worker has stopped</p></td>
       </tr><tr><td>
+          <p><code><a href="channel_reference_candidate.html">channel_reference_candidate()</a></code> </p>
+        </td>
+        <td><p>Prepare an expanded channel-reference review candidate</p></td>
+      </tr><tr><td>
+          <p><code><a href="channel_reference_core_support.html">channel_reference_core_support()</a></code> </p>
+        </td>
+        <td><p>Inspect terrain and REM support on a retained reference</p></td>
+      </tr><tr><td>
+          <p><code><a href="channel_reference_reach_ownership.html">channel_reference_reach_ownership()</a></code> </p>
+        </td>
+        <td><p>Partition a connected Stream reference among its ordered Reaches</p></td>
+      </tr><tr><td>
+          <p><code><a href="channel_reference_support.html">channel_reference_support()</a></code> </p>
+        </td>
+        <td><p>Inspect whole-route and terminal computational coverage</p></td>
+      </tr><tr><td>
           <p><code><a href="check_bankline_points.html">check_bankline_points()</a></code> </p>
         </td>
         <td><p>Check the validity of an `fluvgeo` `bankline_points` data structure</p></td>
@@ -126,6 +142,10 @@
           <p><code><a href="check_cross_section_points.html">check_cross_section_points()</a></code> </p>
         </td>
         <td><p>Check the validity of an `fluvgeo` `cross_section_points` data structure</p></td>
+      </tr><tr><td>
+          <p><code><a href="check_cross_section_reference.html">check_cross_section_reference()</a></code> </p>
+        </td>
+        <td><p>Validate cross-section reference provenance and local positions</p></td>
       </tr><tr><td>
           <p><code><a href="check_crs_3857.html">check_crs_3857()</a></code> </p>
         </td>
@@ -187,6 +207,10 @@
         </td>
         <td><p>Compare cross section longitudinal profiles from multiple surveys</p></td>
       </tr><tr><td>
+          <p><code><a href="connect_channel_reference_network.html">connect_channel_reference_network()</a></code> </p>
+        </td>
+        <td><p>Connect declared Study Stream reference topology</p></td>
+      </tr><tr><td>
           <p><code><a href="connect_stream_network.html">connect_stream_network()</a></code> </p>
         </td>
         <td><p>Assign candidate nodes and derive hydrologic connectivity</p></td>
@@ -243,6 +267,10 @@
         </td>
         <td><p>Detrend DEM</p></td>
       </tr><tr><td>
+          <p><code><a href="detrend_supported.html">detrend_supported()</a></code> </p>
+        </td>
+        <td><p>Calculate REM with explicit processing support</p></td>
+      </tr><tr><td>
           <p><code><a href="discover_stream_dem_files.html">discover_stream_dem_files()</a></code> </p>
         </td>
         <td><p>Find reported source DEM files for a Stream and Survey Collection</p></td>
@@ -258,6 +286,10 @@
           <p><code><a href="event_mask_key.html">event_mask_key()</a></code> </p>
         </td>
         <td><p>Identify the raster-processing dependencies of saved Survey Event masks</p></td>
+      </tr><tr><td>
+          <p><code><a href="event_processing_support.html">event_processing_support()</a></code> </p>
+        </td>
+        <td><p>Construct separate Event processing-support polygons</p></td>
       </tr><tr><td>
           <p><code><a href="explore_long_profile.html">explore_long_profile()</a></code> </p>
         </td>
@@ -294,6 +326,10 @@
           <p><code><a href="flowline_points.html">flowline_points()</a></code> </p>
         </td>
         <td><p>Flowline Points</p></td>
+      </tr><tr><td>
+          <p><code><a href="flowline_support_points.html">flowline_support_points()</a></code> </p>
+        </td>
+        <td><p>Sample Stream context with explicit finite REM dependency evidence</p></td>
       </tr><tr><td>
           <p><code><a href="gdb_raster2SpatRast.html">gdb_raster2SpatRast()</a></code> </p>
         </td>
@@ -511,6 +547,18 @@
         </td>
         <td><p>Read a retained Survey Collection selection snapshot</p></td>
       </tr><tr><td>
+          <p><code><a href="reconcile_channel_junction.html">reconcile_channel_junction()</a></code> </p>
+        </td>
+        <td><p>Reconcile one parent/tributary channel-reference junction</p></td>
+      </tr><tr><td>
+          <p><code><a href="reconcile_channel_reach_sequence.html">reconcile_channel_reach_sequence()</a></code> </p>
+        </td>
+        <td><p>Assemble ordered supported Reach references without duplicate context</p></td>
+      </tr><tr><td>
+          <p><code><a href="reconcile_channel_references.html">reconcile_channel_references()</a></code> </p>
+        </td>
+        <td><p>Construct a shared transition between adjacent Reach channel references</p></td>
+      </tr><tr><td>
           <p><code><a href="record_study_analysis_reference.html">record_study_analysis_reference()</a></code> </p>
         </td>
         <td><p>Record a Study Area analysis-reference choice in a new context</p></td>
@@ -679,6 +727,10 @@
         </td>
         <td><p>Start a new Study Area draft without acquired data</p></td>
       </tr><tr><td>
+          <p><code><a href="stream_flowline_parentage.html">stream_flowline_parentage()</a></code> </p>
+        </td>
+        <td><p>Resolve Stream parentage without assigning a longitudinal frame</p></td>
+      </tr><tr><td>
           <p><code><a href="stream_power.html">stream_power()</a></code> </p>
         </td>
         <td><p>Calculate stream power for each cross section</p></td>
@@ -754,6 +806,10 @@
           <p><code><a href="threshold_synthetic_stream_network.html">threshold_synthetic_stream_network()</a></code> </p>
         </td>
         <td><p>Apply a contributing-area threshold to existing routing outputs</p></td>
+      </tr><tr><td>
+          <p><code><a href="trim_flowline_support.html">trim_flowline_support()</a></code> </p>
+        </td>
+        <td><p>Trim a context Flowline to one owned interval</p></td>
       </tr><tr><td>
           <p><code><a href="validate_stream_network.html">validate_stream_network()</a></code> </p>
         </td>
