@@ -57,7 +57,9 @@
 <span>  <span class="va">stream</span>,</span>
 <span>  <span class="va">flowline_pts_sf_list</span>,</span>
 <span>  features_sf <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  profile_units <span class="op">=</span> <span class="st">"feet"</span></span>
+<span>  profile_units <span class="op">=</span> <span class="st">"feet"</span>,</span>
+<span>  vert_units <span class="op">=</span> <span class="st">"ft"</span>,</span>
+<span>  vertical_datum <span class="op">=</span> <span class="st">"NAVD88"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -84,6 +86,20 @@ graph legend.</p></dd>
 <dt id="arg-profile-units">profile_units<a class="anchor" aria-label="anchor" href="#arg-profile-units"></a></dt>
 <dd><p>character; the units of the longitudinal profile.
 One of "kilometers", "meters", "miles", or "feet"</p></dd>
+
+
+<dt id="arg-vert-units">vert_units<a class="anchor" aria-label="anchor" href="#arg-vert-units"></a></dt>
+<dd><p>Native elevation units of the supplied DEM and raw <code>Z</code> /
+<code>DEM_Z</code> fields: "ft" (default) or "m". Shared across all supplied surveys.
+Declares existing units; does not convert source elevations or recalculate
+dimensions. The metrics plot converts only its temporary copy of the
+feet-based <code>Z_smooth</code> field to metres when "m" is selected.</p></dd>
+
+
+<dt id="arg-vertical-datum">vertical_datum<a class="anchor" aria-label="anchor" href="#arg-vertical-datum"></a></dt>
+<dd><p>Datum/reference text for project elevation labels.
+Defaults to "NAVD88" for compatibility. Use NULL or "" to omit an unknown
+datum. This is a label only; no vertical-reference transformation is made.</p></dd>
 
 </dl></div>
     <div id="value">

@@ -55,7 +55,14 @@ section for the input surveys.</p>
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">xs_compare_plot_L1</span><span class="op">(</span><span class="va">stream</span>, <span class="va">xs_number</span>, <span class="va">xs_pts_sf_list</span>, extent <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">xs_compare_plot_L1</span><span class="op">(</span></span>
+<span>  <span class="va">stream</span>,</span>
+<span>  <span class="va">xs_number</span>,</span>
+<span>  <span class="va">xs_pts_sf_list</span>,</span>
+<span>  extent <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  vert_units <span class="op">=</span> <span class="st">"ft"</span>,</span>
+<span>  vertical_datum <span class="op">=</span> <span class="st">"NAVD88"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -81,6 +88,20 @@ legend.</p></dd>
 <dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
 <dd><p>character; The extent of the cross section to
 plot. One of "all", "floodplain", or "channel".</p></dd>
+
+
+<dt id="arg-vert-units">vert_units<a class="anchor" aria-label="anchor" href="#arg-vert-units"></a></dt>
+<dd><p>Native elevation units of the supplied DEM and raw <code>Z</code> /
+<code>DEM_Z</code> fields: "ft" (default) or "m". Shared across all supplied surveys.
+Declares existing units; does not convert source elevations or recalculate
+dimensions. The metrics plot converts only its temporary copy of the
+feet-based <code>Z_smooth</code> field to metres when "m" is selected.</p></dd>
+
+
+<dt id="arg-vertical-datum">vertical_datum<a class="anchor" aria-label="anchor" href="#arg-vertical-datum"></a></dt>
+<dd><p>Datum/reference text for project elevation labels.
+Defaults to "NAVD88" for compatibility. Use NULL or "" to omit an unknown
+datum. This is a label only; no vertical-reference transformation is made.</p></dd>
 
 </dl></div>
     <div id="value">
