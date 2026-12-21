@@ -210,8 +210,8 @@ survey_collection_products <- function(discovery) {
     usgs <- identical(x$catalog[i],"USGS 3DEP")
     pixel <- if(usgs) suppressWarnings(as.numeric(value("dem_gsd_meters"))) else NA_real_
     if(!is.finite(pixel) || pixel<=0) pixel <- NA_real_
-    screen <- if(is.na(pixel)) "Unknown — verify pixel size" else if(pixel<=1)
-      "Meets resolution only; suitability unreviewed" else "Too coarse — acquire point clouds for a suitable DEM"
+    screen <- if(is.na(pixel)) "Unknown \u2014 verify pixel size" else if(pixel<=1)
+      "Meets resolution only; suitability unreviewed" else "Too coarse \u2014 acquire point clouds for a suitable DEM"
     link <- if(usgs) c(value("sourcedem_link"),value("lpc_link")) else rep("Unknown",2)
     link[!grepl("^https?://[^[:space:]]+$",link)] <- "Unknown"
     product_rows <- data.frame(candidate_key=x$candidate_key[i],product=c("DEM","POINT_CLOUD"),

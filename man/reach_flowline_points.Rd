@@ -21,7 +21,7 @@ exact endpoint.}
 
 \item{station_distance}{Maximum spacing in metres. Defaults to 1 for the FG
 Studio saved-Reach workflow. This does not change the explicit spacing used
-by existing [flowline_points()] callers such as `{ohwm2}`.}
+by existing [flowline_points()] callers such as \pkg{ohwm2}.}
 
 \item{measure_origin}{Nonempty label describing the zero-measure origin.}
 

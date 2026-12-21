@@ -25,6 +25,6 @@ results <- testthat::test_local(root,
 summary <- as.data.frame(results)
 cat("Reporting qualification:", sum(summary$passed), "passed assertions;",
     sum(summary$failed), "failures;", sum(summary$error), "errors;",
-    sum(summary$skipped), "skips.\n")
-if (any(summary$failed > 0 | summary$error | summary$skipped))
-  stop("Reporting qualification requires no failures, errors or skipped tests.")
+    sum(summary$warning), "warnings;", sum(summary$skipped), "skips.\n")
+if (any(summary$failed > 0 | summary$error | summary$skipped | summary$warning > 0))
+  stop("Reporting qualification requires no failures, errors, warnings or skipped tests.")

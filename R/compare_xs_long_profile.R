@@ -85,7 +85,7 @@ compare_xs_long_profile <- function(stream, xs_pts_sf_list, features_sf = NULL,
   xs_lines <- tidyr::gather(xs_lines_min_max,
                             key = "elevations",
                             value = "values",
-                            .data$line_top, .data$line_bottom)
+                            "line_top", "line_bottom")
 
   # Determine cross section label frequency
   labeled_xs <- ((xs_lines$Seq + xs_label_freq) %% xs_label_freq) == 0

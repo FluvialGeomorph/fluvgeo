@@ -641,7 +641,7 @@ normalize_retained_stream_network <- function(
   )
   normalized <- suppressWarnings(sf::st_cast(source, "LINESTRING"))
   normalized <- sf::st_zm(normalized, drop = TRUE, what = "ZM")
-  normalized$.source_part <- ave(
+  normalized$.source_part <- stats::ave(
     normalized$.source_row,
     normalized$.source_row,
     FUN = seq_along

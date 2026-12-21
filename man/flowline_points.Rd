@@ -38,9 +38,9 @@ Samples one downstream-to-upstream Flowline at no more than the
 requested spacing, assigns route measures and extracts DEM elevations.
 }
 \details{
-This retains the established `{fluvgeo}` behavior of preserving all
+This retains the established \pkg{fluvgeo} behavior of preserving all
 existing vertices and densifying only segments longer than
 `station_distance`. The input CRS is retained. The default metre profile and
-zero origin preserve existing `{ohwm2}` behavior. FG Studio's ArcPy-
+zero origin preserve existing \pkg{ohwm2} behavior. FG Studio's ArcPy-
 replacement chain requests `measure_units = "km"` explicitly.
 }

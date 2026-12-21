@@ -15,10 +15,10 @@
 #' @returns An `sf` point object with `ID`, `ReachName`, `POINT_X`, `POINT_Y`,
 #' `POINT_M` in `measure_units`, `km_to_mouth` in kilometres and
 #' sampled `Z`.
-#' @details This retains the established `{fluvgeo}` behavior of preserving all
+#' @details This retains the established \pkg{fluvgeo} behavior of preserving all
 #' existing vertices and densifying only segments longer than
 #' `station_distance`. The input CRS is retained. The default metre profile and
-#' zero origin preserve existing `{ohwm2}` behavior. FG Studio's ArcPy-
+#' zero origin preserve existing \pkg{ohwm2} behavior. FG Studio's ArcPy-
 #' replacement chain requests `measure_units = "km"` explicitly.
 #' @export
 #' 
@@ -125,7 +125,7 @@ flowline_points <- function(flowline, dem, station_distance,
 #' @param dem A single-layer `terra::SpatRaster` in the Flowline CRS.
 #' @param station_distance Maximum spacing in metres. Defaults to 1 for the FG
 #'   Studio saved-Reach workflow. This does not change the explicit spacing used
-#'   by existing [flowline_points()] callers such as `{ohwm2}`.
+#'   by existing [flowline_points()] callers such as \pkg{ohwm2}.
 #' @param measure_origin Nonempty label describing the zero-measure origin.
 #' @param measure_offset_km Non-negative kilometer measure assigned to the
 #'   downstream endpoint of the first Reach. Defaults to zero for the existing

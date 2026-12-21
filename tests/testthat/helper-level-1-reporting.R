@@ -80,8 +80,14 @@ level1_render_legacy_in_child <- function(version, output_dir) {
     sys.source(helper, fixture_env)
     args <- fixture_env$level1_legacy_report_args(version, output_dir)
     fn <- getExportedValue("fluvgeo", version)
+    options(lifecycle_verbosity = "error")
+    knitr::opts_hooks$set(warning = function(options) {
+      options$warning <- TRUE
+      knitr::knit_hooks$set(warning = function(x, options) stop(x))
+      options
+    })
     testthat::with_mocked_bindings(
-      suppressMessages(suppressWarnings(do.call(fn, args))),
+      suppressMessages(do.call(fn, args)),
       fc2sf = fixture_env$level1_bounded_legacy_reader(get("fc2sf", ns)),
       dev.new = function(...) grDevices::pdf(NULL), .package = "fluvgeo")
   }, args = list(version = version, output_dir = output_dir,

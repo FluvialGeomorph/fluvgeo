@@ -19,7 +19,7 @@ token <- arcgis_auth()
 watershed_submitJob_url <- "https://hydro.arcgis.com/arcgis/rest/services/Tools/Hydrology/GPServer/Watershed/submitJob"
 # https://developers.arcgis.com/rest/elevation-analysis/watershed/
 watershed_submit <- request(watershed_submitJob_url) |>
-  req_headers(Authorization = token) |>
+  httr2::req_headers(Authorization = token) |>
   req_url_query("InputPoints" = as_esri_featureset(pour_point),
                 "PointIDField" = "PointID",
                 "SnapDistance" = 5,

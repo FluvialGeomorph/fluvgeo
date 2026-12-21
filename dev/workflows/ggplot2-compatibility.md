@@ -38,43 +38,60 @@ and `fluvgeodata` need no source or schema migration; installations must satisfy
 the declared ggplot2 minimum. The obsolete repeated bend-center points become a
 single visible point at the same fitted coordinates.
 
-Existing tidyselect warnings from `.data` in `gather()`/selection expressions
-are separate from ggplot2 aesthetic mappings and remain outside this review.
-Do not remove `.data` from `aes()` to address tidyselect warnings.
+## Warning cleanup
+
+The follow-up review also addresses tidyselect warnings in report plots. Quoted
+column names replace `.data` only in selection contexts; dynamic metric selection
+uses `dplyr::all_of()`. Keep `.data` in `aes()` and other data masks. This follows
+[tidyselect's lifecycle guidance](https://tidyselect.r-lib.org/news/index.html).
+
+Hydraulic templates use declared `params` values rather than inheriting variables
+from the report wrapper. Bankfull Word tables retain their Pandoc representation;
+HTML/LaTeX styling is applied only to those respective formats. Reach maps skip
+an empty label layer when a valid label interval selects no sections. Geometry,
+metrics, field names, units and ordinary label placement are unchanged.
+
+Package-check cleanup declares the already-used `methods` dependency, qualifies
+actual `stats`/`httr2` calls, registers verified data-mask column symbols for static
+checking, escapes Unicode source strings without changing their values, requests
+C++17, and regenerates the affected help files with valid package markup. These
+repairs include already-present edits reviewed as part of this warning cleanup;
+unrelated authentication and test-output edits remain outside the commit.
 
 ## Verification
 
-Use the workstation routing instructions and an isolated R library for ggplot2
-version qualification. Do not update the workstation's shared library to run
-this review. The focused command is:
+Follow workstation routing and `r-package-development.md`. The repeatable command
+is `Rscript dev/scripts/check-reporting.R`; it includes the Level 1 qualification
+and additional plotting, template and hydraulic Word tests. It rejects warnings,
+deprecations, failures, errors and skips. Word workers override hidden chunk
+warnings during qualification and fail on them rather than suppressing them.
 
-```r
-testthat::test_local(
-  filter = paste0("^(ggplot2_compatibility|bend_radius_plot|compare_long_profile|",
-    "compare_xs_long_profile|flowline_metrics|gof_graph|reach_rhg_graph|",
-    "xs_compare_plot_L[12]|xs_metric_plot|xs_metrics_plot_L[123]|xs_plot|",
-    "xs_profile_plot|level_1_default_regression)$"))
-```
+Validation uses R 4.6.1 and ggplot2 4.0.5 in an isolated library. The installed
+CRAN binaries of ggplot2 and pander targeted a newer R patch release, so both were
+rebuilt from source into that library. Shared libraries were not changed.
 
-On R 4.6.0 with ggplot2 4.0.5, all 150 focused assertions passed, with no failures,
-errors or skips. Real legacy Cole Creek surveys exercise comparison/metric
-plots and the frozen Level 1 contract. New deterministic tests treat lifecycle
-deprecations as errors and build grobs for both goodness-of-fit statistics,
-regional hydraulic geometry branches and the single bend-center annotation.
-They also check facet counts, widths, point sizes and reference-line positions.
-Existing tidyselect and installed-package R-version warnings remain.
+- Expanded plot/frozen-output checks: 315 assertions passed, without reported
+  warnings, failures, errors or skips.
+- Strict Level 1 qualification: 216 assertions passed, including both actual Word
+  report variants, local DEM maps, native-value sampling and the frozen contract.
+- Hydraulic report, overview-parameter and empty-label regression checks: 35
+  assertions passed, including actual Level 2/2b/3 and bankfull Word reports.
+- Native routing regression tests: 32 assertions passed after the build change.
 
-The focused tests ran against the working tree, preserving its pre-existing
-edits. A separate snapshot of only the staged changes passed `R CMD build` and
-`R CMD check --no-tests --no-manual --no-vignettes`, including installation,
-loading, code/documentation consistency and examples. Check finished with zero
-errors, one warning (non-ASCII in unchanged `survey_collections.R`) and four
-notes (existing C++11 request, undeclared `methods`, existing global bindings,
-and existing Rd brace markup). Pending unrelated repairs were excluded.
+`R CMD build` and `R CMD check --no-tests --no-manual --no-vignettes` completed
+with `Status: OK` (zero errors, warnings or notes), including a fresh C++17 build,
+installation/loading, static checks, help checks and examples. Production source
+matches the staged changes; the existing authentication-test redaction was also
+preserved in the temporary check snapshot. Tests ran separately as described
+above. The package check does not claim a complete integration-suite pass.
 
-The full working-tree suite was attempted but did not finish: authentication,
-cross-section and report-overview tests reported errors before the exhaustive
-128-section figure loop. That run was stopped during the loop; its partial
-output does not establish a full-suite pass or the causes of those failures.
-Generated plot PDFs were moved to the temporary review directory outside the
-repository. No baseline fixture or unrelated repair was committed.
+All six Word variants use real legacy Cole Creek inputs, retain three survey
+dates and render three central sections to bound cost. The strict report checks
+have zero warnings, failures, errors or skips. The empty-label tests also verify
+that source geometry and attributes remain unchanged.
+
+External imagery/elevation retrieval and shared-drive writes remain separate
+integrations. A full-suite attempt encountered existing ArcGIS authentication
+failures because the isolated session has no client configured, and was stopped;
+no full-suite pass is claimed. Overview parameter tests exercise both requested
+backgrounds without accessing those services.

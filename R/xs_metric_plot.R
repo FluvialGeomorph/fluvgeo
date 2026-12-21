@@ -48,7 +48,7 @@
 #' print(metric_plot)
 #'
 #' @importFrom utils head tail
-#' @importFrom rlang parse_expr .data
+#' @importFrom rlang .data
 #' @importFrom tidyr gather
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom ggplot2 ggplot aes geom_line scale_color_manual scale_x_reverse
@@ -60,9 +60,6 @@ xs_metric_plot <- function(metric,
                            label_xs = TRUE,
                            xs_label_freq = 10,
                            profile_units = "kilometers") {
-  # Convert the metric variable into an expression
-  metric_string <- rlang::parse_expr(paste0(".data$", metric@variable))
-
   # Calculate a unit conversion coefficient from kilometers to other units
   unit_coef <- switch(profile_units,
                       "kilometers" = 1,
@@ -74,7 +71,7 @@ xs_metric_plot <- function(metric,
   xs_dims <- tidyr::gather(reach_xs_dims,
                            key = "metrics",
                            value = "values",
-                           !!metric_string)
+                           dplyr::all_of(metric@variable))
 
   # Set the threshold values used for drawing horizontal lines. Remove the
   # first and last threshold values (min and max) leaving the middle values

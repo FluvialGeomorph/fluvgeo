@@ -67,16 +67,18 @@ map_reach_overview <- function(flowline_sf, cross_section_sf,
     tm_shape(shp = cross_section_sf_ll,
              name = "Cross Sections") +
     tm_lines(col = "red3",
-             lwd = 3) +
-    tm_shape(shp = xs_labels_sf,
+             lwd = 3)
+  if (nrow(xs_labels_sf) > 0L) {
+    thematic_map <- thematic_map + tm_shape(shp = xs_labels_sf,
              name = "Cross Section labels") +
     tm_symbols(col = "white",
                size = 1.0) +
     tm_text(text = "Seq",
             col = "black",
             size = 0.5,
-            options = opt_tm_text(remove_overlap = TRUE)) +
-    tm_compass(type = "arrow",
+            options = opt_tm_text(remove_overlap = TRUE))
+  }
+  thematic_map <- thematic_map + tm_compass(type = "arrow",
                position = c("right", "bottom")) +
     tm_scalebar(width = 25,
                 position = c("left", "bottom")) +

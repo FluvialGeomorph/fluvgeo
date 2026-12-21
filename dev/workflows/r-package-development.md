@@ -22,6 +22,25 @@ block set against this repository: its default cleanup deletes other generated
 help files. Full roxygen regeneration can also reformat legacy NAMESPACE entries;
 inspect the baseline and preserve unrelated existing edits.
 
+## Warning-free reporting qualification
+
+Run `Rscript dev/scripts/check-reporting.R` with the workstation routing and
+isolated library described below. This includes Level 1 qualification and the
+hydraulic report plots, real-data Word rendering for Level 2/2b/3 and bankfull
+estimation, and empty-label map regression tests. All six report variants retain
+three real survey dates and render three central cross sections to bound cost.
+Local DEM maps are exercised. External overview fetches and shared-drive tests
+are separate integrations; template parameter tests exercise the overview calls
+without requesting network data.
+
+The command rejects warnings, deprecations, failures, errors and skipped tests.
+Word test workers temporarily expose chunk warnings and make them errors rather
+than relying on presentation flags such as `warning=FALSE`. Fix the cause of a
+warning; do not suppress it in the qualification harness. Installed packages
+built with a newer R patch release can also warn when loaded: use a matching R
+runtime or rebuild those dependencies from source into the isolated test library
+using the intended runtime. This does not require changing the shared library.
+
 ## Representative Level 1 reporting qualification
 
 Run `Rscript dev/scripts/check-level-1-reporting.R` from the package root after

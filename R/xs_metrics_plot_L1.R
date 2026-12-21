@@ -78,11 +78,11 @@ xs_metrics_plot_L1 <- function(xs_dims_sf,
                            key = "metrics",
                            value = "values",
                            na.rm = TRUE,
-                           .data$Watershed_Area_SqMile,
-                           .data$Z,
-                           .data$Z_smooth,
-                           .data$slope_gte_zero,
-                           .data$sinuosity_gte_one)
+                           "Watershed_Area_SqMile",
+                           "Z",
+                           "Z_smooth",
+                           "slope_gte_zero",
+                           "sinuosity_gte_one")
 
   # Set factor levels to control labeling
   xs_dims$metrics <- factor(xs_dims$metrics,

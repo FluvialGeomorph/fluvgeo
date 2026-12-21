@@ -99,14 +99,17 @@ map_reach_metric <- function(metric, flowline_sf, xs_dimensions_sf,
                  fill.legend = tm_legend(
                                 title = metric@metric,
                                 position = legend_pos,
-                                frame = FALSE)) +
-    tm_shape(shp = xs_labels_sf,
+                                frame = FALSE))
+  # A valid label frequency may select no sections in a short reach.
+  if (nrow(xs_labels_sf) > 0L) {
+    metric_map <- metric_map + tm_shape(shp = xs_labels_sf,
              name = "Cross Section labels") +
       tm_text(text = "Seq",
               col = "black",
               size = 0.7,
-              options = opt_tm_text(remove_overlap = TRUE)) +
-    tm_compass(type = "arrow",
+              options = opt_tm_text(remove_overlap = TRUE))
+  }
+  metric_map <- metric_map + tm_compass(type = "arrow",
                position = c("left", "bottom")) +
     tm_scalebar(width = 25,
                 position = c("right", "bottom")) +

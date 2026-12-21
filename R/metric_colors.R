@@ -9,6 +9,8 @@
 #'
 #' @return a vector of colors
 #'
+#' @import methods
+#'
 #' @examples
 #' # Define metric objects
 #'wdr3 <- new(Class = "FluvialGeomorphicMetric",

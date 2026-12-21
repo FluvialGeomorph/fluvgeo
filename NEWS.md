@@ -1,5 +1,13 @@
 # fluvgeo 2026.11.12.9074
 
+* Remove deprecated tidyselect column references from report plots and repair
+  parameter lookup in the hydraulic templates. Apply bankfull table styling
+  only to HTML/LaTeX output, and allow reach maps whose label interval selects
+  no sections. Reporting qualification now rejects warnings, exposes hidden
+  chunk warnings, and exercises all six Word reports. Clean package metadata,
+  C++ standard, and help markup without changing report calculations or legacy
+  data fields.
+
 * Update report graphs for current ggplot2: use `linewidth` for lines and grid
   elements, `aes()` with `.data` instead of `aes_string()`, and explicit inside
   legend positions. Preserve existing widths, legend coordinates and point/text

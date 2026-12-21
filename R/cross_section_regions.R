@@ -116,7 +116,7 @@ cross_section_regions <- function(flowline, channel, floodplain,
   }
   geometry <- c(suppressWarnings(sf::st_cast(ch,"POLYGON")),overbanks)
   region <- c(rep("channel",length(geometry)-length(overbanks)),labels)
-  regions <- sf::st_sf(region=region,region_id=paste0(region,"-",ave(seq_along(region),region,FUN=seq_along)),
+  regions <- sf::st_sf(region=region,region_id=paste0(region,"-",stats::ave(seq_along(region),region,FUN=seq_along)),
     geometry=geometry)
   regions$planform_area_m2 <- as.numeric(units::set_units(sf::st_area(regions),"m^2"))
   # The split/subtract partition must preserve footprint coverage and disjoint interiors.
