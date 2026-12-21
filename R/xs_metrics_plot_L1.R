@@ -107,12 +107,12 @@ xs_metrics_plot_L1 <- function(xs_dims_sf,
                   color = .data$metrics,
                   label = .data$Seq)) +
     geom_point(size = 3) +
-    geom_line(size = 1) +
+    geom_line(linewidth = 1) +
     scale_color_manual(values = metrics_cols) +
     theme_bw() +
     theme(legend.position = "none",
           legend.title = element_blank(),
-          panel.grid.major = element_line(colour = "grey", size = 0.1)) +
+          panel.grid.major = element_line(colour = "grey", linewidth = 0.1)) +
     facet_grid(rows = vars(.data$metrics),
                labeller = label_wrap_gen(width = 15),
                scales = "free") +

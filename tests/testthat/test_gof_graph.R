@@ -59,7 +59,7 @@ test_that("Check parameters", {
 })
 
 test_that("Check the plot object", {
-  expect_true(ggplot2::is.ggplot(sin_gof_graph))
+  expect_true(inherits(sin_gof_graph, "ggplot"))
   expect_equal(sin_gof_graph$labels$x,
                "Detrended Bankfull Elevation (feet)")
   expect_equal(sin_gof_graph$labels$y,

@@ -42,8 +42,9 @@
 #' print(sin_reach_rhg_graph)
 #'
 #' @importFrom assertthat assert_that
+#' @importFrom rlang .data
 #' @importFrom reshape2 melt
-#' @importFrom ggplot2 ggplot aes_string scale_color_brewer facet_grid
+#' @importFrom ggplot2 ggplot aes scale_color_brewer facet_grid
 #' as_labeller theme_bw theme labs geom_point geom_smooth scale_y_log10
 #' scale_x_log10
 #' @importFrom ggrepel geom_text_repel
@@ -125,9 +126,9 @@ reach_rhg_graph <- function(xs_dims, streams, bf_elevation, xs_trend = FALSE,
                   `xs_depth` = "Depth (feet)")
   # Define the base plot
   p <- ggplot(data = unique(xsd_regions_gather),
-              aes_string(x = 'drainage_area',
-                         y = 'measure',
-                         color = 'xs_type')) +
+              aes(x = .data$drainage_area,
+                  y = .data$measure,
+                  color = .data$xs_type)) +
     scale_color_brewer(palette = "Set1", name = "Regional Curves") +
     facet_grid(rows = stats ~ .,
                scales = "free",
@@ -137,26 +138,26 @@ reach_rhg_graph <- function(xs_dims, streams, bf_elevation, xs_trend = FALSE,
           legend.direction = "vertical") +
     labs(x = "Drainage Area (square miles)", y = "")
   # Regional curves
-  regional_curves <- geom_line(size = 1)
+  regional_curves <- geom_line(linewidth = 1)
   # Define cross section points
   xs_pts <- geom_point(inherit.aes = FALSE,
                        data = unique(xsd_dem_gather),
-                       aes_string(x = 'drainage_area',
-                                  y = 'measure'),
+                       aes(x = .data$drainage_area,
+                           y = .data$measure),
                        size = 1,
                        show.legend = FALSE)
   xs_labels <- geom_text_repel(inherit.aes = FALSE,
                                data = unique(xsd_dem_gather),
-                               aes_string(x = 'drainage_area',
-                                          y = 'measure',
-                                          label = 'cross_section'),
+                               aes(x = .data$drainage_area,
+                                   y = .data$measure,
+                                   label = .data$cross_section),
                                show.legend = FALSE,
                                size = 2)
   # Draw a smooth line through cross section points
   xs_trend_line <- geom_smooth(inherit.aes = FALSE,
                                data = unique(xsd_dem_gather),
-                               aes_string(x = 'drainage_area',
-                                         y = 'measure'))
+                               aes(x = .data$drainage_area,
+                                   y = .data$measure))
   # Transform to log scales
   log_scale_y <- scale_y_log10()
   log_scale_x <- scale_x_log10()

@@ -18,7 +18,7 @@ profile_plot <- xs_profile_plot(reach_xs_dims_sf = reach_xs_dims_sf,
 print(profile_plot)
 
 test_that("Check the plot object", {
-  expect_true(ggplot2::is.ggplot(profile_plot))
+  expect_true(inherits(profile_plot, "ggplot"))
   expect_equal(profile_plot$labels$title,
                "Sinsinawa")
   expect_error(print(profile_plot), NA)

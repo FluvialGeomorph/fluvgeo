@@ -58,7 +58,7 @@ test_that("Check parameters", {
 })
 
 test_that("Check the plot object", {
-  expect_true(ggplot2::is.ggplot(sin_reach_rhg_graph))
+  expect_true(inherits(sin_reach_rhg_graph, "ggplot"))
   expect_equal(sin_reach_rhg_graph$labels$x,
                "Drainage Area (square miles)")
   expect_equal(sin_reach_rhg_graph$labels$y,

@@ -109,14 +109,15 @@ compare_xs_long_profile <- function(stream, xs_pts_sf_list, features_sf = NULL,
               aes(x = .data$km_to_mouth * unit_coef,
                   y = .data$dem_z_min,
                   color = .data$Survey)) +
-  geom_line(size = 1.0) +
+  geom_line(linewidth = 1.0) +
   geom_point(size = 1.25) +
   scale_color_manual(values = cols) +
   theme_bw() +
-  theme(legend.position = c(.1, .9),
+  theme(legend.position = "inside",
+        legend.position.inside = c(.1, .9),
         legend.background = element_rect(fill = alpha('white', 0.6)),
         legend.title = element_blank(),
-        panel.grid.major = element_line(colour = "grey10", size = 0.1)) +
+        panel.grid.major = element_line(colour = "grey10", linewidth = 0.1)) +
   labs(title = unique(xs_pts$ReachName),
        x     = profile_units,
        y     = elevation_labels$full)

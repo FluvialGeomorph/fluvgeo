@@ -32,7 +32,7 @@ metric_plot <- fluvgeo::xs_metric_plot(metric = wdr,
 print(metric_plot)
 
 test_that("Check the plot object", {
-  expect_true(ggplot2::is.ggplot(metric_plot))
+  expect_true(inherits(metric_plot, "ggplot"))
   expect_equal(metric_plot$labels$title,
                wdr@metric)
   expect_error(print(metric_plot), NA)

@@ -35,7 +35,7 @@ Imports:
     conicfit,
     curl,
     dplyr,
-    ggplot2,
+    ggplot2 (>= 3.5.0),
     ggrepel,
     grDevices,
     grid,

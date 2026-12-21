@@ -69,12 +69,12 @@ flowline_metrics <- function(gradient_sf, features_sf) {
                   y = .data$values,
                   color = .data$metrics)) +
     geom_point(size = 0.5) +
-    geom_line(size = 1) +
+    geom_line(linewidth = 1) +
     scale_color_manual(values = metrics_cols) +
     theme_bw() +
     theme(legend.position = "none",
           legend.title = element_blank(),
-          panel.grid.major = element_line(colour = "grey10", size = 0.1)) +
+          panel.grid.major = element_line(colour = "grey10", linewidth = 0.1)) +
     facet_grid(rows = vars(.data$metrics),
                labeller = label_wrap_gen(width = 15),
                scales = "free") +

@@ -1,5 +1,11 @@
 # fluvgeo 2026.11.12.9074
 
+* Update report graphs for current ggplot2: use `linewidth` for lines and grid
+  elements, `aes()` with `.data` instead of `aes_string()`, and explicit inside
+  legend positions. Preserve existing widths, legend coordinates and point/text
+  sizes. Draw bend centers once as annotations. Require ggplot2 >= 3.5.0 for
+  inside legend support.
+
 * Repair reporting-test prerequisites: remove stale unconditional namespace
   imports for optional packages, declare test dependencies, and state the R 4.1
   minimum already required by the source syntax. Qualify default Level 1 output

@@ -45,7 +45,7 @@ bend_raduis_plot <- function(bankline_points, loop, bend, coord_system) {
   ggplot(bend_xy, aes(x = .data$bank_POINT_X, y = .data$bank_POINT_Y)) +
     geom_point() +
     coord_fixed(ratio = 1) +
-    geom_point(aes(x = center[1], y = center[2]), colour="blue", size = 3) +
+    annotate("point", x = center[1], y = center[2], colour = "blue", size = 3) +
     geom_point(circle_df, mapping = aes(x = .data$V1, y = .data$V2),
                colour="red",
                inherit.aes = FALSE) +

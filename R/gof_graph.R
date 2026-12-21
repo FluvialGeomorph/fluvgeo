@@ -53,8 +53,9 @@
 #' sin_gof_graph
 #'
 #' @importFrom assertthat assert_that
+#' @importFrom rlang .data
 #' @importFrom reshape2 melt
-#' @importFrom ggplot2 ggplot aes_string geom_line facet_grid as_labeller
+#' @importFrom ggplot2 ggplot aes geom_line facet_grid as_labeller
 #' theme_bw geom_vline scale_color_brewer theme unit element_text labs
 #'
 gof_graph <- function(gof_stats, stream, bankfull_elevation,
@@ -129,10 +130,10 @@ gof_graph <- function(gof_stats, stream, bankfull_elevation,
   }
   # Draw the plot
   q <- ggplot(data = gsg,
-              aes_string(x = 'bankfull_elevation',
-                         y = 'measure',
-                         color = 'region')) +
-    geom_line(size = 0.75) +
+              aes(x = .data$bankfull_elevation,
+                  y = .data$measure,
+                  color = .data$region)) +
+    geom_line(linewidth = 0.75) +
     facet_grid(rows = stats ~ .,
                scales = "free",
                labeller = as_labeller(stat_names)) +
@@ -140,7 +141,8 @@ gof_graph <- function(gof_stats, stream, bankfull_elevation,
     geom_vline(xintercept = bankfull_elevation, colour = "black") +
     scale_color_brewer(palette = "Set1") +
     theme(legend.direction = "vertical",
-          legend.position = c(0.15, 0.9),
+          legend.position = "inside",
+          legend.position.inside = c(0.15, 0.9),
           legend.key.size = unit(0.3, "cm"),
           legend.text = element_text(size = 7),
           legend.title = element_text(size = 9)

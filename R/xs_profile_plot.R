@@ -105,11 +105,12 @@ xs_profile_plot <- function(reach_xs_dims_sf,
   p <- ggplot(xs_dims, aes(x = .data$km_to_mouth * unit_coef,
                            y = .data$elevations,
                            color = .data$water_levels)) +
-  geom_line(size = 2) +
+  geom_line(linewidth = 2) +
   scale_color_manual(values = cols) +
   scale_y_continuous(minor_breaks = seq(ymin, ymax, 1)) +
   theme_bw() +
-  theme(legend.position = c(.01, .99),
+  theme(legend.position = "inside",
+        legend.position.inside = c(.01, .99),
         legend.justification = c("left", "top"),
         legend.background = element_rect(fill = alpha('white', 0.6)),
         legend.title = element_blank(),

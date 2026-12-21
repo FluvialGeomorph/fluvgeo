@@ -96,20 +96,21 @@ xs_compare_plot_L2 <- function(stream, xs_number, xs_pts_sf_list,
               aes(x = .data$POINT_M * 3.28084,
                   y = .data$DEM_Z,
                   color = .data$Survey)) +
-    geom_line(size = 1.25) +
+    geom_line(linewidth = 1.25) +
     scale_y_continuous(sec.axis = sec_axis(~. + transform,
                                            name = "Relative Elevation (feet)"),
                        minor_breaks = minor_breaks) +
     scale_color_manual(values = cols) +
     geom_hline(yintercept = bankfull_elevation - transform,
-               colour = "blue", size = 1) +
+               colour = "blue", linewidth = 1) +
     theme_bw() +
     theme(aspect.ratio = aspect_ratio,
           legend.direction = "vertical",
-          legend.position = c(0.07,0.2),
+          legend.position = "inside",
+          legend.position.inside = c(0.07,0.2),
           legend.background = element_rect(fill = alpha('white', 0.6)),
           legend.title = element_blank(),
-          panel.grid.major = element_line(colour = "grey", size = 0.1),
+          panel.grid.major = element_line(colour = "grey", linewidth = 0.1),
           plot.title = element_text(hjust = 0,
                                     size = 10,
                                     face = "bold")) +
