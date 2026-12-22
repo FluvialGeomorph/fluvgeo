@@ -1,0 +1,223 @@
+{
+  "schema_version": 3,
+  "parts": {
+    "intent": {
+      "title": "Purpose & requirements",
+      "why": [
+        "Requirements engineering starts with purpose, stakeholders, intended outcomes, and constraints. A feature specification develops that intent into obligations, domain meanings, failure limits, and acceptance examples. The plan records priorities and progress; it cannot silently redefine the purpose.",
+        "The following chapters expose the actual requirements, including incomplete designs. This is material for SME discussion before implementation: a blank or disputed requirement is a review topic, not a reason to hide the specification until it looks finished."
+      ],
+      "review": "Challenge scope, users, scientific meaning, assumptions, compatibility, and concrete acceptance examples. Separate what the expert wants from what legacy code happens to do."
+    },
+    "architecture": {
+      "title": "Architecture & contracts",
+      "why": [
+        "Architecture describes system structure, responsibility, dependencies, and ownership boundaries. Contracts and schemas make the meanings at those boundaries exact: required fields, types, units, invariants, lifecycle states, and failure conditions.",
+        "These are complementary artifacts. An architecture diagram cannot replace a unit contract, and a valid schema cannot establish that its scientific meanings are appropriate. The current architecture is followed by the structural contracts and installation manifest; historical runtime designs are kept in a separate reference part."
+      ],
+      "review": "Check responsibility boundaries and dependency assumptions against requirements. Examine fields, units, invalid-input behavior, and invariants precisely. Does each contract preserve the domain meaning the project needs?"
+    },
+    "decisions": {
+      "title": "Decisions & rationale",
+      "why": [
+        "Architecture decision records preserve context, the choice made, alternatives, consequences, and status. They answer why a design exists after its original author or implementation is gone. Their value is recoverable rationale, not a chronological substitute for current requirements.",
+        "All ADRs are available here, including proposals and superseded decisions. Read the status and historical boundary in each source. Accepted design intent does not itself establish an implemented capability; current governing requirements constrain older records."
+      ],
+      "review": "Ask whether the reasoning is justified, alternatives were fairly considered, consequences are acceptable, and the decision is still applicable. Proposed and superseded records do not grant implementation authority."
+    },
+    "governance": {
+      "title": "Governance & workflows",
+      "why": [
+        "Governance defines authority, review, ownership, and artifact lifecycle. Workflows define repeatable actions within those boundaries. Keeping them separate lets the project say who may decide and what must survive without prescribing every implementation move.",
+        "The operating sequence is specification, expert review, authorized implementation, and verification. The conversational workflow helps write the spec; the consistency workflow maintains it as decisions evolve. Agent instructions route work into those owners rather than becoming a competing specification."
+      ],
+      "review": "Trace one change from expert intent through acceptance, permitted action, consolidation, and completion evidence. Where would the agent stop for a consequential choice? What happens when the spec changes?"
+    },
+    "verification": {
+      "title": "Verification & evidence",
+      "why": [
+        "Verification asks whether implementation satisfies the accepted specification. Expert validation asks whether that specification and its assumptions address the intended scientific problem. Claim-to-source traceability connects substantive statements to authority; neither citations nor passing software tests can replace those judgments.",
+        "The evidence chapters retain actual observations, discrepancies, and limits. The claim/source table is shown in full with its declared review statuses. Historical reports document what was assessed at that time; they are not automatically evidence about every subsequent revision."
+      ],
+      "review": "Follow a claim to its authority, implementation, and acceptance evidence. Inspect what the test actually establishes, which scope was not assessed, and whether a discrepancy remains open."
+    },
+    "experiments": {
+      "title": "Historical designs",
+      "why": [
+        "Experimental architecture records explain investigated options and earlier assumptions. Retaining them supports institutional memory, while separating them prevents an old runtime proposal from silently expanding the current package's role.",
+        "These chapters preserve the source text in full. Their historical or exploratory status remains explicit; the current architecture and governing purpose remain authoritative."
+      ],
+      "review": "Use these records to understand alternatives and lessons. Reconsider a historical idea through a new reviewed requirement or decision before treating it as current direction."
+    },
+    "continuity": {
+      "title": "Work in progress",
+      "why": [
+        "Checkpoints preserve enough unfinished state to resume work without replaying a transcript. Handoffs can preserve original intent and candidates, but the maintained requirements and decisions remain their governing owners.",
+        "These records may contain paused experiments, old branch descriptions, and initial instructions that were later corrected. Rendering them does not reactivate them. Read their status and follow the current owner before acting."
+      ],
+      "review": "Identify genuinely remaining work, prerequisites, and authority. Distinguish a preserved candidate or original request from the current accepted specification."
+    },
+    "reference": {
+      "title": "Templates & tools",
+      "why": [
+        "Templates explain the expected shape of a future record. Development helpers support repository work. Neither is an accepted project-specific decision merely because it is present in the repository.",
+        "Scripts are displayed as source text and are not executed to build this book. This reference section makes the rest of dev accessible without confusing a blank template or helper command with a governing requirement."
+      ],
+      "review": "Inspect the conventions and automation when needed. Populate and review a template before treating it as project intent; use the normal workstation and development procedures before running a helper."
+    }
+  },
+  "path_parts": [],
+  "path_roles": [],
+  "exclude": {
+    "dev/scripts/.gitignore": "Non-narrative data/binary/configuration asset, not a standalone specification chapter; retained at its repository path and attached only when explicitly referenced.",
+    "dev/scripts/check-terrain-review-controls.cjs": "Non-narrative data/binary/configuration asset, not a standalone specification chapter; retained at its repository path and attached only when explicitly referenced."
+  },
+  "external_references": {
+    "dev/features/survey-opportunity-report.md::../outputs/terrain-development/survey-terrain-review-v1/cole-creek-survey-terrain-review.html": {
+      "note": "Local generated survey-terrain review output is ignored by Git and is not published with this specification. The source feature retains its evidence locator; this book does not bundle or validate the local analyst report."
+    }
+  },
+  "navigation": {
+    "specification_parts": [
+      "intent",
+      "architecture",
+      "decisions",
+      "governance",
+      "verification"
+    ],
+    "reference_parts": [
+      "experiments",
+      "continuity",
+      "reference"
+    ],
+    "path_groups": {
+      "AGENTS.md": "mixed",
+      "dev/README.md": "framework",
+      "dev/architecture/README.md": "framework",
+      "dev/checkpoints/README.md": "framework",
+      "dev/checkpoints/template.md": "framework",
+      "dev/decisions/README.md": "framework",
+      "dev/decisions/template.md": "framework",
+      "dev/features/README.md": "framework",
+      "dev/goals/README.md": "framework",
+      "dev/governance/artifact-lifecycle.md": "framework",
+      "dev/governance/README.md": "framework",
+      "dev/schemas/checkpoint.md": "framework",
+      "dev/schemas/README.md": "framework",
+      "dev/scripts/README.md": "framework",
+      "dev/workflows/complete-development-task.md": "framework",
+      "dev/workflows/conversational-onboarding.md": "framework",
+      "dev/workflows/maintain-specification-consistency.md": "framework",
+      "dev/workflows/README.md": "framework",
+      "dev/workflows/update-agentic-context.md": "framework",
+      "dev/checkpoints/archive/README.md": "framework",
+      "dev/checkpoints/current/README.md": "framework",
+      "dev/workflows/r-package-development.md": "framework",
+      "dev/architecture/fg-project-role.md": "project",
+      "dev/agentic-context.yml": "project",
+      "dev/architecture/backend-ecosystem.md": "project",
+      "dev/architecture/design.md": "project",
+      "dev/architecture/level-1-elevation-unit-audit.md": "project",
+      "dev/config_attachment.yaml": "project",
+      "dev/decisions/ADR-0001-network-processing-libraries.md": "project",
+      "dev/decisions/ADR-0002-folder-deliverables-and-geotiff-terrain.md": "project",
+      "dev/decisions/ADR-0003-terrain-preserving-flowline-extraction.md": "project",
+      "dev/features/clipped-dem-network-experiment.md": "project",
+      "dev/features/cole-creek-source-access-review.md": "project",
+      "dev/features/drainage-exploration.md": "project",
+      "dev/features/network-processing-experiment.md": "project",
+      "dev/features/optional-watershed-cross-sections.md": "project",
+      "dev/features/priority-flood-routing-surface-research.md": "project",
+      "dev/features/report-table-readability.md": "project",
+      "dev/features/retained-terrain-evidence.md": "project",
+      "dev/features/stream-network-relational-constructors.md": "project",
+      "dev/features/stream-network-to-flowline.md": "project",
+      "dev/features/study-staging-report.md": "project",
+      "dev/features/study-stream-corridors.md": "project",
+      "dev/features/survey-opportunity-report.md": "project",
+      "dev/features/terrain-clipping.md": "project",
+      "dev/features/terrain-development-report.md": "project",
+      "dev/features/terrain-preserving-flowline-extraction.md": "project",
+      "dev/features/terrain-processing-accounts.md": "project",
+      "dev/features/terrain-source-use.md": "project",
+      "dev/goals/project-plan.md": "project",
+      "dev/goals/reporting-intent.md": "project",
+      "dev/governance/migration-0.1.md": "project",
+      "dev/schemas/event-masks.md": "project",
+      "dev/schemas/horizontal-terrain-warp.md": "project",
+      "dev/schemas/hydro-dem-view.md": "project",
+      "dev/schemas/legacy-staging-inspection.md": "project",
+      "dev/schemas/project-schemas.md": "project",
+      "dev/schemas/reach-pieces.md": "project",
+      "dev/schemas/retained-terrain-evidence.md": "project",
+      "dev/schemas/stream-dem-downloads.md": "project",
+      "dev/schemas/stream-dem-inspection.md": "project",
+      "dev/schemas/stream-dem-preflight.md": "project",
+      "dev/schemas/study-analysis-crs.md": "project",
+      "dev/schemas/study-context.md": "project",
+      "dev/schemas/study-vertical-reference.md": "project",
+      "dev/schemas/survey-acquisition-groups.md": "project",
+      "dev/schemas/survey-collections.md": "project",
+      "dev/schemas/survey-opportunity-inputs.md": "project",
+      "dev/schemas/terrain-clipping-run.md": "project",
+      "dev/schemas/terrain-intake-manifest.md": "project",
+      "dev/schemas/terrain-processing-accounts.md": "project",
+      "dev/schemas/terrain-reference-review.md": "project",
+      "dev/schemas/terrain-source-use.md": "project",
+      "dev/schemas/terrain-tile-mosaic.md": "project",
+      "dev/schemas/terrain-transform-candidates.md": "project",
+      "dev/schemas/vertical-reference-observation.md": "project",
+      "dev/scripts/check-drainage-order.R": "project",
+      "dev/scripts/check-legacy-staging.R": "project",
+      "dev/scripts/check-level-1-reporting.R": "project",
+      "dev/scripts/check-reach-corridor.R": "project",
+      "dev/scripts/check-reach-split.R": "project",
+      "dev/scripts/check-report-views.R": "project",
+      "dev/scripts/check-reporting.R": "project",
+      "dev/scripts/check-routing-outlet.R": "project",
+      "dev/scripts/check-stream-corridor.R": "project",
+      "dev/scripts/check-study-context.R": "project",
+      "dev/scripts/check-study-start.R": "project",
+      "dev/scripts/check-terrain-review-html.R": "project",
+      "dev/scripts/clip-terrain-example.R": "project",
+      "dev/scripts/clipped-dem-network-experiment.R": "project",
+      "dev/scripts/cole-creek-geopackage-probe.R": "project",
+      "dev/scripts/cole-creek-source-footprint-probe.R": "project",
+      "dev/scripts/cole-creek-source-header-probe.R": "project",
+      "dev/scripts/cole-creek-study-structure.R": "project",
+      "dev/scripts/cole-creek-survey-opportunities.R": "project",
+      "dev/scripts/cole-creek-terrain-reference-review.R": "project",
+      "dev/scripts/cole-creek-terrain-report.R": "project",
+      "dev/scripts/compare-level-1-default-reports.R": "project",
+      "dev/scripts/compare-native-d8-stream.R": "project",
+      "dev/scripts/compare-stream-thresholds.R": "project",
+      "dev/scripts/consolidate-stream-network.R": "project",
+      "dev/scripts/copperas-staging-report.R": "project",
+      "dev/scripts/development.R": "project",
+      "dev/scripts/inspect-geotiff-unit-keys.py": "project",
+      "dev/scripts/network-interop-experiment.R": "project",
+      "dev/scripts/package-bootstrap.R": "project",
+      "dev/scripts/profile-native-d8-routing.R": "project",
+      "dev/scripts/profile-priority-flood-stages.R": "project",
+      "dev/scripts/report-table-readability.qmd": "project",
+      "dev/scripts/review-flat-resolved-routing.R": "project",
+      "dev/scripts/review-priority-flood-routing.R": "project",
+      "dev/scripts/review-synthetic-stream-network.R": "project",
+      "dev/scripts/saved-study-terrain-reference-review.R": "project",
+      "dev/scripts/study-analysis-reference-example.R": "project",
+      "dev/scripts/study-terrain-evidence-example.R": "project",
+      "dev/scripts/study-terrain-processing-example.R": "project",
+      "dev/scripts/study-terrain-source-example.R": "project",
+      "dev/scripts/update-level-1-default-contract.R": "project",
+      "dev/scripts/vertical-reference-write-probe.R": "project",
+      "dev/workflows/backend-change-assessment.md": "project",
+      "dev/workflows/ggplot2-compatibility.md": "project",
+      "dev/workflows/legacy-derived-feature-compatibility.md": "project",
+      "dev/governance/context-adoption.md": "project"
+    }
+  },
+  "package_site": {
+    "path": "docs/index.html",
+    "label": "Package site"
+  }
+}

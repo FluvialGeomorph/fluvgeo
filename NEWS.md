@@ -1,3 +1,11 @@
+# fluvgeo 2026.12.22.9075
+
+* Give the existing cross-section/reference-support API set a distinct development
+  version so FG Studio can declare its actual minimum backend. This metadata and
+  documentation alignment adds no scientific calculation changes. Earlier
+  development snapshots with the preceding version are not sufficient evidence
+  of the newer APIs. This does not create a release or Windows binary.
+
 # fluvgeo 2026.11.12.9074
 
 * Remove deprecated tidyselect column references from report plots and repair
@@ -921,7 +929,7 @@
 ## Major changes
 
 * Converted all functions to tmap version 4 (well, v3.99). 
-* Discovered that the `arcgisbinding::arc.open` function now no longer works reliably (see issue [#91](https://github.com/R-ArcGIS/r-bridge/issues/91)).
+* Discovered that the [`arcgisbinding::arc.open`](https://github.com/R-ArcGIS/r-bridge/issues/91) function now no longer works reliably (see issue [#91](https://github.com/R-ArcGIS/r-bridge/issues/91)).
 * Removed all remaining dependencies on the ESRI `arcgisbinding` R package as many of its primary IO functions are no longer reliably working. Removed remaining functions that relied on `arc.open` or `arc.write`:
 
   * `arc_raster2SpatRaster` replaced by `gdb_raster2SpatRast`
@@ -1065,7 +1073,7 @@ See [Issue 20](https://github.com/FluvialGeomorph/fluvgeo/issues/20)
 * Added the `sx2arc_table` function to write `sf` and `sp` objects to a file geodatabase table. 
 
 ## Bug Fixes
-* Discovered that `arcgisbinding::arc.write` frequently fails writing feature classes to a geodatabase. "Wild caught" file geodatabase feature classes produced by the `FluvialGeomorph-toolbox` when converted to `sp` or `sf` inside `fluvgeo` frequently fail to create a valid feature class (i.e., missing geometry, no coordinate system) when saved to a file geodatabase using `arc.write`. 
+* Discovered that [`arcgisbinding::arc.write`](https://github.com/R-ArcGIS/r-bridge/issues/38) frequently fails writing feature classes to a geodatabase. "Wild caught" file geodatabase feature classes produced by the `FluvialGeomorph-toolbox` when converted to `sp` or `sf` inside `fluvgeo` frequently fail to create a valid feature class (i.e., missing geometry, no coordinate system) when saved to a file geodatabase using `arc.write`.
 * This behavior is described in the `arcgisbinding` issues listed below. These outstanding issues identify and generally discuss the problems, but provide no fix or clear workaround guidance.
 
   - [Issue 108](https://github.com/R-ArcGIS/r-bridge-install/issues/108)

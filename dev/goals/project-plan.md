@@ -1,30 +1,34 @@
 # Project Plan
 
-Last updated: 2026-10-02
+Current direction reviewed: 2026-12-22. Older implementation evidence below retains
+its original qualification scope.
 
-## Current owner direction — design before further replacement tools
+## Current owner direction — accepted stepwise migration
 
-Pause early-geospatial replacement-tool implementation for the
-[owner-led toolbox charrette](../../../FG-architecture/dev/features/toolbox-redesign-charrette.md)
-under [ADR-0007](../../../FG-architecture/dev/decisions/adr-0007-owner-led-toolbox-redesign.md).
-The owner must shape workflow order, automation/human checkpoints, shared API and
-desktop/Shiny interaction, with both manuals and legacy production kept aligned.
-Preserve the clipping prototype as experimental work; its QGIS wrapper is on hold.
-Implementation resumes for an owner-approved slice, not whichever primitive is
-convenient to implement next. Delivery records below describe work done, not
-approval of the future toolbox design.
+The owner-led design requirement in
+[ADR-0007](../../../FG-architecture/dev/decisions/adr-0007-owner-led-toolbox-redesign.md)
+was refined by [ADR-0008](../../../FG-architecture/dev/decisions/adr-0008-shiny-led-new-project-design.md)
+and [ADR-0009](../../../FG-architecture/dev/decisions/adr-0009-stepwise-open-source-workflow-migration.md).
+Develop reusable replacements in owner-approved increments through FG Studio,
+keeping production ArcGIS, existing Shiny consumers, both manuals and FGDB
+compatibility aligned. The initial charrette pause is historical, not a blanket
+prohibition on later accepted implementation. Preserve explicit local holds;
+this clarification does not authorize a new QGIS wrapper or scientific slice.
 
-The owner has selected **Shiny: start a new project** as the first design path,
-working forward to existing FG capabilities with a parallel QGIS toolbox view.
-See [ADR-0008](../../../FG-architecture/dev/decisions/adr-0008-shiny-led-new-project-design.md).
-New shared backend capabilities must preserve existing consumers. ArcGIS alignment
-is a later migration, not part of this design step; detailed APIs remain undecided.
+The initial **Shiny: start a new project** path selected by
+[ADR-0008](../../../FG-architecture/dev/decisions/adr-0008-shiny-led-new-project-design.md)
+has progressed through later approved increments. Continue to preserve existing
+consumers; ArcGIS convergence is a separately qualified migration. Consult the
+owning feature/schema for each implemented API instead of treating every API as
+still undecided or inventing the next implementation step.
 
-The concrete baseline is now ohwm2's existing UI, with the desktop L1 Report as
-the desired outcome. Use the [backward dependency trace](../../../FG-architecture/dev/features/shiny-l1-backward-trace.md)
-to distinguish existing functions, contract adaptations and genuinely missing
-capabilities. Design Study Area integration first; no new tool implementation is
-authorized by this dependency inventory.
+The original ohwm2-to-L1
+[backward dependency trace](../../../FG-architecture/dev/features/shiny-l1-backward-trace.md)
+is dated design evidence. FG Studio has since advanced through Flowline Points
+and cross-section/reference work. Its [current plan](../../../fgstudio/dev/goals/project-plan.md)
+owns the accepted, implemented, parked and unqualified boundaries; it does not
+authorize resuming its parked reference work. Source inspection and package
+version alignment do not establish scientific or production acceptance.
 
 ## Accepted terrain-preserving stream-network feature
 

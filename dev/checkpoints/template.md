@@ -7,6 +7,9 @@
 
 ## Current state
 
+Link the governing spec and its review/acceptance status. Distinguish drafted,
+accepted, implemented, and verified work; state remaining drift and authority.
+
 ## Completed
 
 ## Remaining

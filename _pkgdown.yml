@@ -2,3 +2,12 @@ url: https://fluvialgeomorph.github.io/fluvgeo/
 template:
   bootstrap: 3
 
+navbar:
+  structure:
+    left: [intro, reference, articles, news, spec]
+    right: [search, github]
+  components:
+    spec:
+      text: Specification book
+      href: spec/index.html
+

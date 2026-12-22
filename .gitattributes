@@ -1,0 +1,7 @@
+/AGENTS.md text eol=lf
+/dev/** text eol=lf
+/spec-book/** text eol=lf
+/DESCRIPTION text eol=lf
+/README.md text eol=lf
+/_pkgdown.yml text eol=lf
+/docs/** -text
