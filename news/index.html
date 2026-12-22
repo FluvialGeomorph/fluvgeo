@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">fluvgeo</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2026.11.12.9074</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2026.12.22.9075</span>
       </span>
     </div>
 
@@ -27,6 +27,9 @@
 </li>
 <li>
   <a href="../news/index.html">Changelog</a>
+</li>
+<li>
+  <a href="../spec/index.html">Specification book</a>
 </li>
       </ul><ul class="nav navbar-nav navbar-right"><li>
   <a href="https://github.com/FluvialGeomorph/fluvgeo/" class="external-link">
@@ -48,8 +51,14 @@
     </div>
 
     <div class="section level2">
+<h2 class="page-header" data-toc-text="2026.12.22.9075" id="fluvgeo-202612229075">fluvgeo 2026.12.22.9075<a class="anchor" aria-label="anchor" href="#fluvgeo-202612229075"></a></h2>
+<ul><li>Give the existing cross-section/reference-support API set a distinct development version so FG Studio can declare its actual minimum backend. This metadata and documentation alignment adds no scientific calculation changes. Earlier development snapshots with the preceding version are not sufficient evidence of the newer APIs. This does not create a release or Windows binary.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="page-header" data-toc-text="2026.11.12.9074" id="fluvgeo-202611129074">fluvgeo 2026.11.12.9074<a class="anchor" aria-label="anchor" href="#fluvgeo-202611129074"></a></h2>
-<ul><li><p>Repair reporting-test prerequisites: remove stale unconditional namespace imports for optional packages, declare test dependencies, and state the R 4.1 minimum already required by the source syntax. Qualify default Level 1 output against a frozen pre-patch reference using all three legacy Cole Creek surveys. Word smoke tests use temporary outputs and local DEM maps.</p></li>
+<ul><li><p>Remove deprecated tidyselect column references from report plots and repair parameter lookup in the hydraulic templates. Apply bankfull table styling only to HTML/LaTeX output, and allow reach maps whose label interval selects no sections. Reporting qualification now rejects warnings, exposes hidden chunk warnings, and exercises all six Word reports. Clean package metadata, C++ standard, and help markup without changing report calculations or legacy data fields.</p></li>
+<li><p>Update report graphs for current ggplot2: use <code>linewidth</code> for lines and grid elements, <code>aes()</code> with <code>.data</code> instead of <code>aes_string()</code>, and explicit inside legend positions. Preserve existing widths, legend coordinates and point/text sizes. Draw bend centers once as annotations. Require ggplot2 &gt;= 3.5.0 for inside legend support.</p></li>
+<li><p>Repair reporting-test prerequisites: remove stale unconditional namespace imports for optional packages, declare test dependencies, and state the R 4.1 minimum already required by the source syntax. Qualify default Level 1 output against a frozen pre-patch reference using all three legacy Cole Creek surveys. Word smoke tests use temporary outputs and local DEM maps.</p></li>
 <li><p>Level 1 reports and their project plots accept <code>vert_units = "ft"</code> or <code>"m"</code> and configurable <code>vertical_datum</code> text (NULL/empty omits the datum). Existing feet/NAVD88 defaults remain. Native DEM, <code>Z</code> and <code>DEM_Z</code> values are preserved; metre metrics plots convert only their temporary feet-based <code>Z_smooth</code> copy. These settings do not recalculate dimensions or transform vertical references; the optional fetched elevation overview retains its separate source legend.</p></li>
 <li><p>Preserve resolved canonical Reach cut controls through final Stream ownership. Reconcile tributaries at their unique upstream shared-channel exit while retaining discarded downstream overlap evidence. Assemble unchanged canonical interiors between incident seam transitions. Evaluate tied local attachments as complete routes; explicit equal-cost review retains alternatives and a reproducible flagged candidate without accepting a route or frame.</p></li>
 <li><p>Channel reference v3 uses unique owned-endpoint component membership and complete native reference span. Retain internal Flowline guide excursions for human review without changing channel levels or permitting partial routes.</p></li>
@@ -586,7 +595,7 @@
 <div class="section level3">
 <h3 id="major-changes-0-1-53">Major changes<a class="anchor" aria-label="anchor" href="#major-changes-0-1-53"></a></h3>
 <ul><li><p>Converted all functions to tmap version 4 (well, v3.99).</p></li>
-<li><p>Discovered that the <code>arcgisbinding::arc.open</code> function now no longer works reliably (see issue <a href="https://github.com/R-ArcGIS/r-bridge/issues/91" class="external-link">#91</a>).</p></li>
+<li><p>Discovered that the <a href="https://github.com/R-ArcGIS/r-bridge/issues/91" class="external-link"><code>arcgisbinding::arc.open</code></a> function now no longer works reliably (see issue <a href="https://github.com/R-ArcGIS/r-bridge/issues/91" class="external-link">#91</a>).</p></li>
 <li>
 <p>Removed all remaining dependencies on the ESRI <code>arcgisbinding</code> R package as many of its primary IO functions are no longer reliably working. Removed remaining functions that relied on <code>arc.open</code> or <code>arc.write</code>:</p>
 <ul><li>
@@ -743,7 +752,7 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-0-1-42">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-1-42"></a></h3>
-<ul><li><p>Discovered that <code>arcgisbinding::arc.write</code> frequently fails writing feature classes to a geodatabase. “Wild caught” file geodatabase feature classes produced by the <code>FluvialGeomorph-toolbox</code> when converted to <code>sp</code> or <code>sf</code> inside <code>fluvgeo</code> frequently fail to create a valid feature class (i.e., missing geometry, no coordinate system) when saved to a file geodatabase using <code>arc.write</code>.</p></li>
+<ul><li><p>Discovered that <a href="https://github.com/R-ArcGIS/r-bridge/issues/38" class="external-link"><code>arcgisbinding::arc.write</code></a> frequently fails writing feature classes to a geodatabase. “Wild caught” file geodatabase feature classes produced by the <code>FluvialGeomorph-toolbox</code> when converted to <code>sp</code> or <code>sf</code> inside <code>fluvgeo</code> frequently fail to create a valid feature class (i.e., missing geometry, no coordinate system) when saved to a file geodatabase using <code>arc.write</code>.</p></li>
 <li>
 <p>This behavior is described in the <code>arcgisbinding</code> issues listed below. These outstanding issues identify and generally discuss the problems, but provide no fix or clear workaround guidance.</p>
 <ul><li><a href="https://github.com/R-ArcGIS/r-bridge-install/issues/108" class="external-link">Issue 108</a></li>

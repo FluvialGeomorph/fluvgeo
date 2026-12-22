@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="index.html">fluvgeo</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2026.11.12.9074</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2026.12.22.9075</span>
       </span>
     </div>
 
@@ -27,6 +27,9 @@
 </li>
 <li>
   <a href="news/index.html">Changelog</a>
+</li>
+<li>
+  <a href="spec/index.html">Specification book</a>
 </li>
       </ul><ul class="nav navbar-nav navbar-right"><li>
   <a href="https://github.com/FluvialGeomorph/fluvgeo/" class="external-link">
@@ -98,6 +101,13 @@
 <div class="section level2">
 <h2 id="verification-and-information-governance">Verification and information governance<a class="anchor" aria-label="anchor" href="#verification-and-information-governance"></a></h2>
 <p>Run checks proportionate to the change, inspect Git status and diff, and confirm the change boundary. Never record secrets, credentials, PII, restricted data, or unnecessarily large logs in agentic-context artifacts.</p>
+</div>
+<div class="section level2">
+<h2 id="project-participation-and-shared-context">Project participation and shared context<a class="anchor" aria-label="anchor" href="#project-participation-and-shared-context"></a></h2>
+<p>For FG-architecture roles, cross-repository interfaces, migration or shared installation requirements, read <code>dev/architecture/fg-project-role.md</code> and the linked governing contracts before choosing a mechanism. Read the local purpose through <code>dev/goals/README.md</code>; preserve expert authority, accepted requirements and explicit gaps.</p>
+<p>Prefer standard R/ecosystem facilities and short manual procedures over custom build, installation, validation or synchronization machinery. Demonstrate a concrete required capability gap before introducing a new layer. After accepted decisions or discovered drift, use <code>dev/workflows/maintain-specification-consistency.md</code> during the work and before completion. For existing scaffold upgrades use <code>dev/workflows/update-agentic-context.md</code>; retain local customizations.</p>
+<p>For human specification review, follow <code>spec-book/README.md</code>. Respect the package-site versus developer-only boundary in the local role document. Source Markdown governs; rendering does not accept a requirement, prove conformance or authorize publication. Do not commit, push, publish, release or deploy without authorization.</p>
+<p>For supported software versions, security maintenance and test/release eligibility, read the security route in <code>dev/architecture/fg-project-role.md</code>. Follow publicly documented R-community security-supported series and published adoption/deprecation information, accounting for rollout lag; do not require the latest R solely because it is newest. Keep approval, maintenance and tested compatibility distinct.</p>
 </div>
 </div>
 
